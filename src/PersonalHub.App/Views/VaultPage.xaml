@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="PersonalHub.App.Views.VaultPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:app="using:PersonalHub.App"
+    xmlns:controls="using:PersonalHub.App.Controls"
+    xmlns:core="using:PersonalHub.Core.Vault"
+    xmlns:views="using:PersonalHub.App.Views">
+    <Page.Resources>
+        <CollectionViewSource x:Name="LibrarySource" IsSourceGrouped="True" />
+    </Page.Resources>
+
+    <ScrollViewer Padding="28,20,28,28">
+        <StackPanel Spacing="16">
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <StackPanel Spacing="4">
+                    <TextBlock AutomationProperties.AutomationId="PageTitle" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource TitleTextBlockStyle}" Text="Knowledge Vault" />
+                    <TextBlock Style="{StaticResource HubSecondaryTextStyle}" Text="Documents, notes, PDFs, and your personal library." />
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
+                    <Button Click="OnNewFolder" Content="New folder" />
+                    <Button Click="OnImport" Content="Import files" />
+                    <Button Click="OnNewDocument" Content="New document" Style="{StaticResource AccentButtonStyle}" />
+                </StackPanel>
+            </Grid>
+            <controls:SampleDataNotice x:Name="SampleNotice" Changed="OnSampleChanged" />
+            <controls:EmptyState x:Name="NothingYet" MinHeight="420" />
+
+            <Grid x:Name="Filled" ColumnSpacing="16" RowSpacing="16" SizeChanged="OnFilledSizeChanged">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="220" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+
+                <!-- Narrow windows use the drop-down in place of the list. -->
+                <ComboBox x:Name="LibraryPicker" Grid.ColumnSpan="2" MinWidth="220" AutomationProperties.Name="Library view" SelectionChanged="OnPickerChanged" Visibility="Collapsed" />
+
+                <Border x:Name="LibraryCard" Grid.Row="1" Padding="8" VerticalAlignment="Top" Style="{StaticResource HubCardStyle}">
+                    <ListView x:Name="LibraryList" AutomationProperties.Name="Library" IsItemClickEnabled="True" ItemClick="OnLibraryClicked" SelectionChanged="OnLibraryChanged" SelectionMode="Single">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="core:LibraryEntry">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <FontIcon FontSize="16" Foreground="{ThemeResource HubCopperBrush}" Glyph="{x:Bind Glyph}" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind Count}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                        <ListView.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.HeaderTemplate>
+                                    <DataTemplate x:DataType="core:LibraryGroup">
+                                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Name}" />
+                                    </DataTemplate>
+                                </GroupStyle.HeaderTemplate>
+                            </GroupStyle>
+                        </ListView.GroupStyle>
+                    </ListView>
+                </Border>
+
+                <TabView x:Name="OpenTabs" Grid.Row="1" Grid.Column="1" VerticalAlignment="Top" AutomationProperties.Name="Open documents" CanDragTabs="False" CanReorderTabs="False" IsAddTabButtonVisible="False" SelectionChanged="OnOpenTabChanged" TabCloseRequested="OnTabCloseRequested">
+                    <TabViewItem x:Name="ListTab" IsClosable="False">
+                        <TabViewItem.IconSource><FontIconSource Glyph="&#xE8FD;" /></TabViewItem.IconSource>
+                        <Border Margin="0,8,0,0" Style="{StaticResource HubCardStyle}">
+                            <StackPanel Spacing="12">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="360" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <TextBox x:Name="DocumentSearch" AutomationProperties.Name="Search documents" PlaceholderText="Search these documents" TextChanged="OnSearchChanged" />
+                                    <Button x:Name="EditFolderButton" Grid.Column="1" Click="OnEditFolder" Content="Edit folder" />
+                                </Grid>
+                                <ListView x:Name="DocumentList" AutomationProperties.Name="Documents" ItemClick="OnDocumentClicked" Style="{StaticResource RowListStyle}">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate x:DataType="views:DocumentRow">
+                                            <Grid Padding="0,10" ColumnSpacing="12">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                                <FontIcon FontSize="16" Foreground="{ThemeResource HubCopperBrush}" Glyph="&#xE8A5;" />
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="{x:Bind Document.Title}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind Detail}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                                <FontIcon Grid.Column="2" AutomationProperties.Name="Favorite" FontSize="14" Foreground="{ThemeResource HubCopperBrush}" Glyph="&#xE735;" Visibility="{x:Bind app:Display.VisibleIf(Document.IsFavorite)}" />
+                                                <TextBlock Grid.Column="3" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind app:Display.DayAndMonth(Document.Edited)}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                                <TextBlock x:Name="NoDocuments" Margin="0,16" HorizontalAlignment="Center" Style="{StaticResource HubSecondaryTextStyle}" />
+                            </StackPanel>
+                        </Border>
+                    </TabViewItem>
+                </TabView>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

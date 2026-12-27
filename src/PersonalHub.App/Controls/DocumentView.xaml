@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="PersonalHub.App.Controls.DocumentView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:core="using:PersonalHub.Core.Vault">
+    <UserControl.Resources>
+        <!-- The document sits directly on its card, so the text box draws no box of its own. -->
+        <Style x:Key="PaperStyle" TargetType="RichEditBox" BasedOn="{StaticResource DefaultRichEditBoxStyle}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinHeight" Value="320" />
+        </Style>
+        <Style x:Key="FormatButtonStyle" TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}">
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="TitleBoxStyle" TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="12,4" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid x:Name="Layout" Margin="0,8,0,0" ColumnSpacing="16" RowSpacing="16" SizeChanged="OnLayoutSizeChanged">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="280" /></Grid.ColumnDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+
+        <Border VerticalAlignment="Top" Style="{StaticResource HubCardStyle}">
+            <Border.Resources>
+                <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+                <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+                <Thickness x:Key="TextControlBorderThemeThicknessFocused">0</Thickness>
+            </Border.Resources>
+            <StackPanel Spacing="12">
+                <StackPanel Spacing="4">
+                    <Grid ColumnSpacing="4">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBox x:Name="TitleBox" Margin="-12,0,0,0" AutomationProperties.AutomationId="DocumentTitle" AutomationProperties.Name="Title" FontSize="20" FontWeight="SemiBold" PlaceholderText="Untitled" Style="{StaticResource TitleBoxStyle}" TextChanged="OnTyped" />
+                        <ToggleButton x:Name="FavoriteButton" Grid.Column="1" AutomationProperties.Name="Favorite" Click="OnFavorite" Style="{StaticResource FormatButtonStyle}" ToolTipService.ToolTip="Favorite">
+                            <FontIcon FontSize="16" Glyph="&#xE734;" />
+                        </ToggleButton>
+                        <Button Grid.Column="2" Width="40" Height="36" Padding="0" AutomationProperties.Name="Save as a file" Background="Transparent" BorderThickness="0" ToolTipService.ToolTip="Save as a file">
+                            <FontIcon FontSize="16" Glyph="&#xEDE1;" />
+                            <Button.Flyout>
+                                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                    <MenuFlyoutItem Click="OnExport" Tag=".rtf" Text="Rich text (opens in Word)" />
+                                    <MenuFlyoutItem Click="OnExport" Tag=".md" Text="Markdown" />
+                                    <MenuFlyoutItem Click="OnExport" Tag=".txt" Text="Plain text" />
+                                </MenuFlyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Button Grid.Column="3" Width="40" Height="36" Padding="0" AutomationProperties.Name="Delete document" Background="Transparent" BorderThickness="0" Click="OnDelete" ToolTipService.ToolTip="Delete document">
+                            <FontIcon FontSize="16" Glyph="&#xE74D;" />
+                        </Button>
+                    </Grid>
+                    <TextBlock x:Name="StatusText" AutomationProperties.AutomationId="DocumentStatus" Style="{StaticResource HubSecondaryTextStyle}" />
+                </StackPanel>
+
+                <StackPanel x:Name="Toolbar" Margin="-8,0,0,0" AutomationProperties.Name="Formatting" Orientation="Horizontal" Spacing="4" XYFocusKeyboardNavigation="Enabled">
+                    <ToggleButton x:Name="Heading2Button" AutomationProperties.Name="Large heading" Click="OnHeading2" Content="H2" Style="{StaticResource FormatButtonStyle}" ToolTipService.ToolTip="Large heading" />
+                    <ToggleButton x:Name="Heading3Button" AutomationProperties.Name="Small heading" Click="OnHeading3" Content="H3" Style="{StaticResource FormatButtonStyle}" ToolTipService.ToolTip="Small heading" />
+                    <AppBarSeparator />
+                    <ToggleButton x:Name="BoldButton" AutomationProperties.Name="Bold" Click="OnBold" Style="{StaticResource FormatButtonStyle}" ToolTipService.ToolTip="Bold (Ctrl+B)">
+                        <FontIcon FontSize="16" Glyph="&#xE8DD;" />
+                    </ToggleButton>
+                    <ToggleButton x:Name="ItalicButton" AutomationProperties.Name="Italic" Click="OnItalic" Style="{StaticResource FormatButtonStyle}" ToolTipService.ToolTip="Italic (Ctrl+I)">
+                        <FontIcon FontSize="16" Glyph="&#xE8DB;" />
+                    </ToggleButton>
+                    <ToggleButton x:Name="UnderlineButton" AutomationProperties.Name="Underline" Click="OnUnderline" Style="{StaticResource FormatButtonStyle}" ToolTipService.ToolTip="Underline (Ctrl+U)">
+                        <FontIcon FontSize="16" Glyph="&#xE8DC;" />
+                    </ToggleButton>
+                    <AppBarSeparator />
+                    <ToggleButton x:Name="BulletsButton" AutomationProperties.Name="Bulleted list" Click="OnBullets" Style="{StaticResource FormatButtonStyle}" ToolTipService.ToolTip="Bulleted list">
+                        <FontIcon FontSize="16" Glyph="&#xE8FD;" />
+                    </ToggleButton>
+                    <ToggleButton x:Name="NumbersButton" AutomationProperties.Name="Numbered list" Click="OnNumbers" Content="1." Style="{StaticResource FormatButtonStyle}" ToolTipService.ToolTip="Numbered list" />
+                </StackPanel>
+                <RichEditBox x:Name="Editor" AutomationProperties.Name="Document text" SelectionChanged="OnSelectionChanged" TextChanged="OnBodyChanged" Style="{StaticResource PaperStyle}" />
+            </StackPanel>
+        </Border>
+
+        <Border x:Name="SideCard" Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource HubCardStyle}">
+            <StackPanel Spacing="12">
+                <SelectorBar x:Name="SideTabs" Margin="-12,-8,-12,0" SelectionChanged="OnSideTabChanged">
+                    <SelectorBarItem IsSelected="True" Text="Details" />
+                    <SelectorBarItem Text="Links" />
+                    <SelectorBarItem Text="Files" />
+                </SelectorBar>
+                <!-- One child per tab, in the same order as the tabs. -->
+                <Grid x:Name="SidePanels">
+                    <StackPanel Spacing="12">
+                        <ComboBox x:Name="FolderBox" HorizontalAlignment="Stretch" Header="Folder" SelectionChanged="OnFolderChanged" />
+                        <TextBox x:Name="TagsBox" Header="Tags" LostFocus="OnTagsLeft" PlaceholderText="Separate tags with commas" />
+                        <Grid ColumnSpacing="12" RowSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <TextBlock Style="{StaticResource HubSecondaryTextStyle}" Text="Created" />
+                            <TextBlock x:Name="CreatedText" Grid.Column="1" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Row="1" Style="{StaticResource HubSecondaryTextStyle}" Text="Words" />
+                            <TextBlock x:Name="WordsText" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" />
+                        </Grid>
+                    </StackPanel>
+                    <StackPanel Spacing="12">
+                        <Button HorizontalAlignment="Stretch" Click="OnLink" Content="Link a document" />
+                        <ListView x:Name="LinkList" AutomationProperties.Name="Linked documents" ItemClick="OnLinkClicked" Style="{StaticResource RowListStyle}">
+                            <ListView.ItemTemplate>
+                                <DataTemplate x:DataType="core:LinkedDocument">
+                                    <Grid Padding="0,8" ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <FontIcon FontSize="16" Foreground="{ThemeResource HubCopperBrush}" Glyph="&#xE8A5;" />
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Title}" />
+                                        <Button Grid.Column="2" Width="32" Height="32" Padding="0" AutomationProperties.Name="Remove link" Background="Transparent" BorderThickness="0" Click="OnRemoveLink" Tag="{x:Bind}" ToolTipService.ToolTip="Remove link">
+                                            <FontIcon FontSize="12" Glyph="&#xE711;" />
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <TextBlock x:Name="NoLinks" Margin="0,16" HorizontalAlignment="Center" Style="{StaticResource HubSecondaryTextStyle}" Text="No linked documents." />
+                    </StackPanel>
+                    <StackPanel Spacing="12">
+                        <Button HorizontalAlignment="Stretch" Click="OnAttach" Content="Add files" />
+                        <ListView x:Name="AttachmentList" AutomationProperties.Name="Attachments" ItemClick="OnAttachmentClicked" Style="{StaticResource RowListStyle}">
+                            <ListView.ItemTemplate>
+                                <DataTemplate x:DataType="core:Attachment">
+                                    <Grid Padding="0,8" ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <FontIcon FontSize="16" Foreground="{ThemeResource HubCopperBrush}" Glyph="&#xE723;" />
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Name}" />
+                                            <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind Size}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="2" Width="32" Height="32" Padding="0" AutomationProperties.Name="Remove attachment" Background="Transparent" BorderThickness="0" Click="OnRemoveAttachment" Tag="{x:Bind}" ToolTipService.ToolTip="Remove">
+                                            <FontIcon FontSize="12" Glyph="&#xE711;" />
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <TextBlock x:Name="NoAttachments" Margin="0,16" HorizontalAlignment="Center" Style="{StaticResource HubSecondaryTextStyle}" Text="No files." />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="PersonalHub.App.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Padding="28,20,28,28">
+        <StackPanel MaxWidth="800" HorizontalAlignment="Left" Spacing="20">
+            <StackPanel Spacing="4">
+                <TextBlock
+                    AutomationProperties.AutomationId="PageTitle"
+                    AutomationProperties.HeadingLevel="Level1"
+                    Style="{StaticResource TitleTextBlockStyle}"
+                    Text="Settings" />
+                <TextBlock Style="{StaticResource HubSecondaryTextStyle}" Text="Appearance and sample data." />
+            </StackPanel>
+            <InfoBar x:Name="SaveError" Title="Your settings could not be saved" Severity="Error" />
+            <Border Style="{StaticResource HubCardStyle}">
+                <RadioButtons
+                    x:Name="ThemeChoice"
+                    Header="Theme"
+                    SelectionChanged="OnThemeChanged">
+                    <x:String>Dark</x:String>
+                    <x:String>Light</x:String>
+                    <x:String>Match Windows</x:String>
+                </RadioButtons>
+            </Border>
+            <Border Style="{StaticResource HubCardStyle}">
+                <StackPanel Spacing="4">
+                    <ToggleSwitch
+                        x:Name="SampleSwitch"
+                        Header="Sample data"
+                        Toggled="OnSampleToggled" />
+                    <TextBlock Style="{StaticResource HubSecondaryTextStyle}" Text="Swaps your records for made-up ones so you can try things out. Your own records stay safe and come back when you turn this off." />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

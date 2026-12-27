@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "build", "type": "process", "command": "dotnet", "args": ["build", "${workspaceFolder}/PersonalHub.slnx"], "group": { "kind": "build", "isDefault": true }, "problemMatcher": "$msCompile" },
+    { "label": "test", "type": "process", "command": "dotnet", "args": ["test", "${workspaceFolder}/tests/PersonalHub.Tests.Unit"], "group": { "kind": "test", "isDefault": true }, "problemMatcher": "$msCompile" },
+    { "label": "installer", "type": "process", "command": "dotnet", "args": ["build", "${workspaceFolder}/installer"], "group": "build", "problemMatcher": "$msCompile" }
+  ]
+}

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="PersonalHub.App.Controls.PdfView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:app="using:PersonalHub.App"
+    xmlns:controls="using:PersonalHub.App.Controls"
+    xmlns:core="using:PersonalHub.Core.Vault">
+    <UserControl.Resources>
+        <Style x:Key="ToolStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style x:Key="PageItemStyle" TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+            <Setter Property="Padding" Value="0,0,0,12" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="IsTabStop" Value="False" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid x:Name="Layout" Margin="0,8,0,0" ColumnSpacing="16" RowSpacing="16" SizeChanged="OnLayoutSizeChanged">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="280" /></Grid.ColumnDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+
+        <Border VerticalAlignment="Top" Style="{StaticResource HubCardStyle}">
+            <StackPanel Spacing="12">
+                <Grid ColumnSpacing="4">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel x:Name="PageTools" Orientation="Horizontal" Spacing="4" Visibility="Collapsed">
+                        <TextBlock VerticalAlignment="Center" Text="Page" />
+                        <TextBox x:Name="PageBox" Width="56" Margin="4,0" AutomationProperties.Name="Page number" KeyDown="OnPageKey" LostFocus="OnPageLeft" />
+                        <TextBlock x:Name="PageCount" VerticalAlignment="Center" Style="{StaticResource HubSecondaryTextStyle}" />
+                        <AppBarSeparator />
+                        <Button AutomationProperties.Name="Zoom out" Click="OnZoomOut" Style="{StaticResource ToolStyle}" ToolTipService.ToolTip="Zoom out"><FontIcon FontSize="16" Glyph="&#xE71F;" /></Button>
+                        <Button AutomationProperties.Name="Zoom in" Click="OnZoomIn" Style="{StaticResource ToolStyle}" ToolTipService.ToolTip="Zoom in"><FontIcon FontSize="16" Glyph="&#xE8A3;" /></Button>
+                        <Button AutomationProperties.Name="Fit to width" Click="OnFit" Style="{StaticResource ToolStyle}" ToolTipService.ToolTip="Fit to width"><FontIcon FontSize="16" Glyph="&#xE9A6;" /></Button>
+                    </StackPanel>
+                    <Button Grid.Column="1" AutomationProperties.Name="Open in another app" Click="OnOpenElsewhere" Style="{StaticResource ToolStyle}" ToolTipService.ToolTip="Open in another app"><FontIcon FontSize="16" Glyph="&#xE8A7;" /></Button>
+                </Grid>
+                <Grid x:Name="Reader">
+                    <ListView
+                        x:Name="PageList"
+                        AutomationProperties.Name="Pages"
+                        IsItemClickEnabled="False"
+                        ItemContainerStyle="{StaticResource PageItemStyle}"
+                        ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                        ScrollViewer.HorizontalScrollMode="Auto"
+                        SelectionMode="None"
+                        SizeChanged="OnPageListSizeChanged">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="controls:PdfPageItem">
+                                <controls:PdfPageView Page="{x:Bind}" />
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                    <ProgressRing x:Name="Busy" />
+                    <TextBlock x:Name="Problem" MaxWidth="360" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource HubSecondaryTextStyle}" Text="This PDF cannot be shown here. It may be damaged or need a password. You can still open it in another app." TextAlignment="Center" Visibility="Collapsed" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <Border x:Name="SideCard" Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource HubCardStyle}">
+            <StackPanel Spacing="12">
+                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Highlights and notes" />
+                <Button x:Name="AddNoteButton" HorizontalAlignment="Stretch" Click="OnAddPageNote" Content="Add a page note" IsEnabled="False" />
+                <ListView x:Name="MarkList" AutomationProperties.Name="Highlights and notes" ItemClick="OnMarkClicked" Style="{StaticResource RowListStyle}">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="core:PdfMark">
+                            <Grid Padding="0,8" ColumnSpacing="8">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock MaxLines="3" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" />
+                                    <TextBlock Foreground="{ThemeResource HubCopperBrush}" MaxLines="4" Text="{x:Bind Detail}" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" Visibility="{x:Bind app:Display.VisibleIfAny(Detail)}" />
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind PageText}" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Width="32" Height="32" Padding="0" VerticalAlignment="Top" AutomationProperties.Name="Edit note" Background="Transparent" BorderThickness="0" Click="OnEditMark" Tag="{x:Bind}" ToolTipService.ToolTip="Edit note">
+                                    <FontIcon FontSize="14" Glyph="&#xE70F;" />
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+                <TextBlock x:Name="NoMarks" Style="{StaticResource HubSecondaryTextStyle}" Text="Drag over words on a page to highlight them." />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

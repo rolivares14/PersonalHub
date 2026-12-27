@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="PersonalHub.App.Views.RemindersPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:app="using:PersonalHub.App"
+    xmlns:controls="using:PersonalHub.App.Controls"
+    xmlns:core="using:PersonalHub.Core.Reminders">
+    <Page.Resources>
+        <CollectionViewSource x:Name="GroupSource" IsSourceGrouped="True" />
+    </Page.Resources>
+
+    <ScrollViewer Padding="28,20,28,28">
+        <StackPanel Spacing="16">
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <StackPanel Spacing="4">
+                    <TextBlock AutomationProperties.AutomationId="PageTitle" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource TitleTextBlockStyle}" Text="Reminders" />
+                    <TextBlock Style="{StaticResource HubSecondaryTextStyle}" Text="Things you asked to be reminded about." />
+                </StackPanel>
+                <Button Grid.Column="1" VerticalAlignment="Center" Click="OnNewReminder" Content="New reminder" Style="{StaticResource AccentButtonStyle}" />
+            </Grid>
+            <controls:SampleDataNotice x:Name="SampleNotice" Changed="OnSampleChanged" />
+            <InfoBar x:Name="NotificationBar" IsClosable="False" Severity="Warning" />
+            <controls:EmptyState x:Name="NothingYet" MinHeight="420" />
+            <Border x:Name="ListCard" Style="{StaticResource HubCardStyle}">
+                <ListView x:Name="ReminderList" AutomationProperties.Name="Reminders" ItemClick="OnReminderClicked" Style="{StaticResource RowListStyle}">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="core:Reminder">
+                            <Grid Padding="0,6" ColumnSpacing="4" Opacity="{x:Bind app:Display.Faded(IsDone)}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <CheckBox MinWidth="0" AutomationProperties.Name="{x:Bind Title}" Click="OnTicked" IsChecked="{x:Bind IsDone}" Tag="{x:Bind}" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind Title}" TextWrapping="Wrap" />
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind app:Display.When(Date, Time, Repeat)}" />
+                                    <TextBlock MaxLines="3" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind Note}" TextTrimming="CharacterEllipsis" Visibility="{x:Bind app:Display.VisibleIfAny(Note)}" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                    <ListView.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate x:DataType="core:ReminderGroup">
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Name}" />
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ListView.GroupStyle>
+                </ListView>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

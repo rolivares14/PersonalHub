@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="PersonalHub.App.Controls.EmptyState"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource HubCardStyle}">
+        <StackPanel
+            MaxWidth="420"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Spacing="8">
+            <Border
+                Width="64"
+                Height="64"
+                Margin="0,0,0,8"
+                HorizontalAlignment="Center"
+                Background="{ThemeResource HubCopperSoftBrush}"
+                CornerRadius="16">
+                <FontIcon x:Name="Icon" FontSize="28" Foreground="{ThemeResource HubCopperBrush}" />
+            </Border>
+            <TextBlock x:Name="TitleText" HorizontalAlignment="Center" Style="{StaticResource SubtitleTextBlockStyle}" />
+            <TextBlock
+                x:Name="MessageText"
+                HorizontalAlignment="Center"
+                HorizontalTextAlignment="Center"
+                Style="{StaticResource HubSecondaryTextStyle}" />
+        </StackPanel>
+    </Border>
+</UserControl>

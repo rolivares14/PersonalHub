@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="PersonalHub.App.Views.ProjectsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:app="using:PersonalHub.App"
+    xmlns:controls="using:PersonalHub.App.Controls"
+    xmlns:core="using:PersonalHub.Core.Projects"
+    xmlns:views="using:PersonalHub.App.Views">
+    <Page.Resources>
+        <DataTemplate x:Key="EventTemplate" x:DataType="core:ProjectEvent">
+            <Grid Padding="0,12" BorderBrush="{ThemeResource HubBorderBrush}" BorderThickness="0,0,0,1" ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="90" />
+                    <ColumnDefinition Width="80" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Foreground="{ThemeResource HubCopperBrush}" Text="{x:Bind app:Display.Date(Date)}" />
+                <TextBlock Grid.Column="1" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind Kind}" />
+                <TextBlock Grid.Column="2" Text="{x:Bind Title}" TextWrapping="Wrap" />
+            </Grid>
+        </DataTemplate>
+    </Page.Resources>
+
+    <ScrollViewer Padding="28,20,28,28">
+        <StackPanel Spacing="16">
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="4">
+                    <TextBlock
+                        AutomationProperties.AutomationId="PageTitle"
+                        AutomationProperties.HeadingLevel="Level1"
+                        Style="{StaticResource TitleTextBlockStyle}"
+                        Text="Projects" />
+                    <TextBlock Style="{StaticResource HubSecondaryTextStyle}" Text="Tasks, milestones, and a coding journal for each project." />
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
+                    <Button Click="OnNewProject" Content="New project" Style="{StaticResource AccentButtonStyle}" />
+                </StackPanel>
+            </Grid>
+            <controls:SampleDataNotice x:Name="SampleNotice" Changed="OnSampleChanged" />
+            <controls:EmptyState x:Name="NothingYet" MinHeight="420" />
+
+            <StackPanel x:Name="Filled" Spacing="16">
+                <SelectorBar x:Name="PageTabs" SelectionChanged="OnPageTabChanged">
+                    <SelectorBarItem x:Name="ProjectsTab" IsSelected="True" Text="Projects" />
+                    <SelectorBarItem x:Name="GitTab" Text="Git activity" />
+                </SelectorBar>
+
+                <Grid x:Name="ProjectsPanel" ColumnSpacing="16" RowSpacing="16" SizeChanged="OnPanelSizeChanged">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="240" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="280" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <controls:HubCard x:Name="ListCard" Title="My projects" EmptyText="No projects yet." VerticalAlignment="Top">
+                        <ListView
+                            x:Name="ProjectList"
+                            Margin="-12,0"
+                            AutomationProperties.Name="My projects"
+                            SelectionChanged="OnProjectSelected"
+                            SelectionMode="Single">
+                            <ListView.ItemTemplate>
+                                <DataTemplate x:DataType="core:ProjectBoard">
+                                    <StackPanel Padding="0,10" AutomationProperties.Name="{x:Bind Name}">
+                                        <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="{x:Bind Summary, Mode=OneWay}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </controls:HubCard>
+
+                    <Border x:Name="MainCard" VerticalAlignment="Top" Style="{StaticResource HubCardStyle}">
+                        <StackPanel Spacing="12">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="140" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="2" VerticalAlignment="Center" AutomationProperties.Name="Edit project" Click="OnEditProject" Content="Edit" />
+                                <StackPanel Spacing="4">
+                                    <TextBlock
+                                        AutomationProperties.AutomationId="ProjectName"
+                                        AutomationProperties.HeadingLevel="Level2"
+                                        Style="{StaticResource SubtitleTextBlockStyle}"
+                                        Text="{x:Bind Current.Name, Mode=OneWay}" />
+                                    <TextBlock Style="{StaticResource HubSecondaryTextStyle}" Text="{x:Bind Current.Project.Description, Mode=OneWay}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8">
+                                    <TextBlock
+                                        HorizontalAlignment="Right"
+                                        AutomationProperties.AutomationId="ProjectPercent"
+                                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                                        Text="{x:Bind app:Display.Percent(Current.Percent), Mode=OneWay}" />
+                                    <ProgressBar
+                                        AutomationProperties.Name="Project progress"
+                                        Style="{StaticResource HubProgressBarStyle}"
+                                        Value="{x:Bind Current.Percent, Mode=OneWay}" />
+                                </StackPanel>
+                            </Grid>
+                            <ItemsControl ItemsSource="{x:Bind Current.Project.Tags, Mode=OneWay}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" Spacing="8" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Border Padding="8,2" Background="{ThemeResource HubBorderBrush}" CornerRadius="4">
+                                            <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <SelectorBar x:Name="DetailTabs" Margin="-12,0" SelectionChanged="OnDetailTabChanged">
+                                <SelectorBarItem x:Name="TasksTab" IsSelected="True" Text="Tasks" />
+                                <SelectorBarItem x:Name="MilestonesTab" Text="Milestones" />
+                                <SelectorBarItem x:Name="JournalTab" Text="Journal" />
+                                <SelectorBarItem x:Name="TimelineTab" Text="Timeline" />
+                                <SelectorBarItem x:Name="ActivityTab" Text="Activity" />
+                            </SelectorBar>
+
+                            <StackPanel x:Name="TasksPanel" Spacing="4">
+                                <Grid Margin="0,0,0,8" ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="140" />
+                                        <ColumnDefinition Width="3*" MaxWidth="320" />
+                                        <ColumnDefinition Width="*" MinWidth="92" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button Grid.Column="2" HorizontalAlignment="Right" Click="OnNewTask" Content="Add task" />
+                                    <ComboBox
+                                        x:Name="StatusFilter"
+                                        HorizontalAlignment="Stretch"
+                                        AutomationProperties.Name="Filter by status"
+                                        SelectedIndex="0"
+                                        SelectionChanged="OnFilterChanged">
+                                        <x:String>All tasks</x:String>
+                                        <x:String>To do</x:String>
+                                        <x:String>In progress</x:String>
+                                        <x:String>Done</x:String>
+                                    </ComboBox>
+                                    <TextBox
+                                        x:Name="TaskSearch"
+                                        Grid.Column="1"
+                                        AutomationProperties.Name="Search tasks"
+                                        MinWidth="100"
+                                        PlaceholderText="Search tasks"
+                                        TextChanged="OnSearchChanged" />
+                                </Grid>
+                                <Grid Style="{StaticResource TaskRowStyle}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="96" />
+                                        <ColumnDefinition Width="64" />
+                                        <ColumnDefinition Width="96" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource HubSecondaryTextStyle}" Text="Task" />
+                                    <TextBlock Grid.Column="1" Style="{StaticResource HubSecondaryTextStyle}" Text="Status" />
+                                    <TextBlock Grid.Column="2" Style="{StaticResource HubSecondaryTextStyle}" Text="Due" />
+                                    <TextBlock Grid.Column="3" Style="{StaticResource HubSecondaryTextStyle}" Text="Blocked by" />
+                                </Grid>
+                                <ListView x:Name="TaskList" AutomationProperties.Name="Tasks" ItemClick="OnTaskClicked" Style="{StaticResource RowListStyle}">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate x:DataType="core:TaskItem">
+                                            <Grid Style="{StaticResource TaskRowStyle}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="96" />
+                                                    <ColumnDefinition Width="64" />
+                                                    <ColumnDefinition Width="96" />
+                                                </Grid.ColumnDefinitions>
+                                                <CheckBox MinWidth="0" AutomationProperties.Name="{x:Bind Title}" IsChecked="{x:Bind IsDone, Mode=TwoWay}" />
+                                                <TextBlock Margin="32,0,0,0" VerticalAlignment="Center" Text="{x:Bind Title}" TextWrapping="Wrap" />
+                                                <controls:StatusBadge Grid.Column="1" Status="{x:Bind Status, Mode=OneWay}" />
+                                                <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{x:Bind app:Display.ShortDate(Due)}" />
+                                                <TextBlock
+                                                    Grid.Column="3"
+                                                    VerticalAlignment="Center"
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                                    Text="{x:Bind WaitingText, Mode=OneWay}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                                <TextBlock
+                                    x:Name="NoTasksText"
+                                    Margin="0,16"
+                                    HorizontalAlignment="Center"
+                                    Style="{StaticResource HubSecondaryTextStyle}" />
+                            </StackPanel>
+
+                            <StackPanel x:Name="JournalPanel" Visibility="Collapsed">
+                                <Button Click="OnNewEntry" Content="Add journal entry" />
+                                <controls:JournalView x:Name="Entries" EntryOpened="OnEntryOpened" />
+                            </StackPanel>
+
+                            <StackPanel x:Name="EventsPanel" Visibility="Collapsed">
+                                <Button x:Name="NewMilestoneButton" Click="OnNewMilestone" Content="Add milestone" />
+                                <ItemsControl x:Name="EventList" ItemTemplate="{StaticResource EventTemplate}" />
+                                <TextBlock
+                                    x:Name="NoEventsText"
+                                    Margin="0,16"
+                                    HorizontalAlignment="Center"
+                                    Style="{StaticResource HubSecondaryTextStyle}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel x:Name="SidePanel" Spacing="16">
+                        <controls:HubCard Title="Project details">
+                            <Grid ColumnSpacing="12" RowSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Style="{StaticResource HubSecondaryTextStyle}" Text="Status" />
+                                <TextBlock HorizontalAlignment="Right" Grid.Column="1" Text="{x:Bind core:ProjectBoard.StatusName(Current.Project.Status), Mode=OneWay}" />
+                                <TextBlock Grid.Row="1" Style="{StaticResource HubSecondaryTextStyle}" Text="Target release" />
+                                <TextBlock HorizontalAlignment="Right" x:Name="ReleaseText" Grid.Row="1" Grid.Column="1" />
+                                <TextBlock Grid.Row="2" Style="{StaticResource HubSecondaryTextStyle}" Text="Due" />
+                                <TextBlock HorizontalAlignment="Right" x:Name="DueText" Grid.Row="2" Grid.Column="1" />
+                            </Grid>
+                        </controls:HubCard>
+                        <controls:HubCard x:Name="MilestonesCard" Title="Milestones" MinHeight="120" EmptyText="No milestones yet.">
+                            <ListView AutomationProperties.Name="Milestones" ItemClick="OnMilestoneClicked" ItemsSource="{x:Bind Current.Milestones, Mode=OneWay}" Style="{StaticResource RowListStyle}">
+                                <ListView.ItemTemplate>
+                                    <DataTemplate x:DataType="core:MilestoneItem">
+                                        <Grid Padding="0,8" ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <ProgressRing
+                                                Width="24"
+                                                Height="24"
+                                                MinWidth="24"
+                                                MinHeight="24"
+                                                AutomationProperties.Name="{x:Bind Name}"
+                                                Background="{ThemeResource HubBorderBrush}"
+                                                IsIndeterminate="False"
+                                                Value="{x:Bind Percent, Mode=OneWay}" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}">
+                                                    <Run Text="{x:Bind app:Display.Percent(Percent), Mode=OneWay}" /><Run Text=" · due " /><Run Text="{x:Bind app:Display.LongDate(Due)}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                        </controls:HubCard>
+                        <controls:HubCard x:Name="CommitsCard" Title="Recent Git activity" MinHeight="120" EmptyText="No commits yet.">
+                            <ItemsControl x:Name="RecentCommits">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="core:GitCommit">
+                                        <StackPanel Padding="0,8">
+                                            <TextBlock Text="{x:Bind Message}" TextWrapping="Wrap" />
+                                            <TextBlock
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                Text="{x:Bind app:Display.Date(Date)}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </controls:HubCard>
+                    </StackPanel>
+                </Grid>
+
+                <controls:HubCard x:Name="GitPanel" Title="Commits" MinHeight="260" EmptyText="No commits yet." Visibility="Collapsed">
+                    <StackPanel Spacing="12">
+                    <InfoBar x:Name="GitProblem" IsClosable="False" Severity="Warning" />
+                    <ItemsControl x:Name="CommitList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="views:CommitRow">
+                                <Grid Padding="0,12" BorderBrush="{ThemeResource HubBorderBrush}" BorderThickness="0,0,0,1" ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="90" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Foreground="{ThemeResource HubCopperBrush}" Text="{x:Bind app:Display.Date(Commit.Date)}" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{x:Bind Commit.Message}" TextWrapping="Wrap" />
+                                        <TextBlock
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="{x:Bind ProjectName}" />
+                                    </StackPanel>
+                                    <TextBlock
+                                        Grid.Column="2"
+                                        FontFamily="Consolas"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Text="{x:Bind Commit.ShortHash}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    </StackPanel>
+                </controls:HubCard>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

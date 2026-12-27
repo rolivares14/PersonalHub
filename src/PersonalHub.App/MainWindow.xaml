@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Window
+    x:Class="PersonalHub.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:app="using:PersonalHub.App"
+    xmlns:core="using:PersonalHub.Core.Reminders"
+    Title="PersonalHub">
+
+    <!-- Without Hidden, Windows shows the shortcut in a bubble wherever the mouse rests. -->
+    <Grid x:Name="Root" Background="{ThemeResource HubWindowBrush}" KeyboardAcceleratorPlacementMode="Hidden">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Key="K" Modifiers="Control" Invoked="OnSearchShortcut" />
+            <KeyboardAccelerator Key="Left" Modifiers="Menu" Invoked="OnBackShortcut" />
+        </Grid.KeyboardAccelerators>
+
+        <TitleBar
+            x:Name="AppTitleBar"
+            Title="PersonalHub"
+            IsBackButtonVisible="False"
+            IsPaneToggleButtonVisible="True"
+            PaneToggleRequested="OnPaneToggle">
+            <TitleBar.IconSource>
+                <FontIconSource Foreground="{StaticResource HubLogoBrush}" Glyph="&#xE81E;" />
+            </TitleBar.IconSource>
+            <StackPanel VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
+                <AutoSuggestBox
+                    x:Name="SearchBox"
+                    Width="460"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="Search"
+                    GotFocus="OnSearchFocused"
+                    KeyboardAcceleratorPlacementMode="Hidden"
+                    PlaceholderText="Search"
+                    QueryIcon="Find"
+                    QuerySubmitted="OnSearchSubmitted"
+                    TextChanged="OnSearchTextChanged"
+                    TextMemberPath="Title">
+                    <AutoSuggestBox.ItemTemplate>
+                        <DataTemplate x:DataType="app:SearchSuggestion">
+                            <StackPanel
+                                Padding="0,6"
+                                AutomationProperties.Name="{x:Bind Title}"
+                                Orientation="Horizontal"
+                                Spacing="12">
+                                <FontIcon FontSize="16" Glyph="{x:Bind Glyph}" />
+                                <TextBlock Text="{x:Bind Title}" />
+                                <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind Detail}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </AutoSuggestBox.ItemTemplate>
+                </AutoSuggestBox>
+                <Button
+                    x:Name="Bell"
+                    Width="40"
+                    Height="36"
+                    Padding="0"
+                    AutomationProperties.Name="Reminders due"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    ToolTipService.ToolTip="Reminders">
+                    <Grid Width="40" Height="36">
+                        <FontIcon FontSize="16" Glyph="&#xEA8F;" />
+                        <InfoBadge x:Name="DueBadge" Margin="0,2,2,0" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed" />
+                    </Grid>
+                    <Button.Flyout>
+                        <Flyout x:Name="BellFlyout" Placement="Bottom">
+                            <StackPanel Width="280" Spacing="8">
+                                <TextBlock x:Name="DueText" Style="{StaticResource BodyStrongTextBlockStyle}" Text="Nothing due right now" />
+                                <ListView x:Name="DueList" MaxHeight="360" AutomationProperties.Name="Due reminders" ItemClick="OnDueClicked" Style="{StaticResource RowListStyle}">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate x:DataType="core:Reminder">
+                                            <StackPanel Padding="0,8">
+                                                <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind app:Display.When(Date, Time, Repeat)}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+            </StackPanel>
+        </TitleBar>
+
+        <NavigationView
+            x:Name="Nav"
+            Grid.Row="1"
+            IsBackButtonVisible="Collapsed"
+            IsPaneToggleButtonVisible="False"
+            IsSettingsVisible="False"
+            OpenPaneLength="232"
+            SelectionChanged="OnNavSelectionChanged">
+            <Frame x:Name="ContentFrame" IsNavigationStackEnabled="False">
+                <Frame.Resources>
+                    <!-- Rows and calendar days look the same with the mouse over them. Menus and drop-downs still highlight. -->
+                    <ResourceDictionary>
+                        <ResourceDictionary.ThemeDictionaries>
+                            <ResourceDictionary x:Key="Default">
+                                <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="Transparent" />
+                                <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="{ThemeResource SubtleFillColorSecondary}" />
+                                <SolidColorBrush x:Key="GridViewItemBackgroundPointerOver" Color="Transparent" />
+                                <SolidColorBrush x:Key="GridViewItemPointerOverBorderBrush" Color="Transparent" />
+                            </ResourceDictionary>
+                            <ResourceDictionary x:Key="Light">
+                                <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="Transparent" />
+                                <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="{ThemeResource SubtleFillColorSecondary}" />
+                                <SolidColorBrush x:Key="GridViewItemBackgroundPointerOver" Color="Transparent" />
+                                <SolidColorBrush x:Key="GridViewItemPointerOverBorderBrush" Color="Transparent" />
+                            </ResourceDictionary>
+                            <ResourceDictionary x:Key="HighContrast" />
+                        </ResourceDictionary.ThemeDictionaries>
+                    </ResourceDictionary>
+                </Frame.Resources>
+            </Frame>
+        </NavigationView>
+    </Grid>
+</Window>

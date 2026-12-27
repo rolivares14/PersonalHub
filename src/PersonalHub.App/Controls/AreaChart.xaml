@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="PersonalHub.App.Controls.AreaChart"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Canvas
+        x:Name="Plot"
+        Background="Transparent"
+        PointerExited="OnPointerExited"
+        PointerMoved="OnPointerMoved"
+        SizeChanged="OnSizeChanged">
+        <Line x:Name="TopLine" Stroke="{ThemeResource HubBorderBrush}" StrokeThickness="1" />
+        <Line x:Name="MiddleLine" Stroke="{ThemeResource HubBorderBrush}" StrokeThickness="1" />
+        <Line x:Name="BaseLine" Stroke="{ThemeResource HubBorderBrush}" StrokeThickness="1" />
+        <Polygon x:Name="Area" Fill="{ThemeResource HubCopperSoftBrush}" />
+        <Polyline
+            x:Name="Curve"
+            Stroke="{ThemeResource HubCopperBrush}"
+            StrokeLineJoin="Round"
+            StrokeThickness="2" />
+        <TextBlock x:Name="TopLabel" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" />
+        <TextBlock x:Name="MiddleLabel" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" />
+        <TextBlock x:Name="BaseLabel" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" />
+        <TextBlock x:Name="StartLabel" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" />
+        <TextBlock x:Name="EndLabel" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" />
+        <Canvas x:Name="Hover" IsHitTestVisible="False" Visibility="Collapsed">
+            <Line x:Name="Crosshair" Stroke="{ThemeResource TextFillColorSecondaryBrush}" StrokeThickness="1" />
+            <Ellipse
+                x:Name="Marker"
+                Width="12"
+                Height="12"
+                Fill="{ThemeResource HubCopperBrush}"
+                Stroke="{ThemeResource HubCardBrush}"
+                StrokeThickness="2" />
+            <Border
+                x:Name="Tip"
+                Padding="8,4"
+                Background="{ThemeResource HubWindowBrush}"
+                BorderBrush="{ThemeResource HubBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="4">
+                <TextBlock x:Name="TipText" Style="{StaticResource CaptionTextBlockStyle}" />
+            </Border>
+        </Canvas>
+    </Canvas>
+</UserControl>

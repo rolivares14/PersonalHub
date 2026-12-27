@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="PersonalHub.App.Views.JournalPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:PersonalHub.App.Controls">
+    <ScrollViewer Padding="28,20,28,28">
+        <StackPanel Spacing="16">
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <StackPanel Spacing="4">
+                    <TextBlock AutomationProperties.AutomationId="PageTitle" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource TitleTextBlockStyle}" Text="Journal" />
+                    <TextBlock Style="{StaticResource HubSecondaryTextStyle}" Text="Your personal journal." />
+                </StackPanel>
+                <Button Grid.Column="1" VerticalAlignment="Center" Click="OnNewEntry" Content="New entry" Style="{StaticResource AccentButtonStyle}" />
+            </Grid>
+            <controls:SampleDataNotice x:Name="SampleNotice" Changed="OnSampleChanged" />
+            <controls:EmptyState x:Name="NothingYet" MinHeight="420" />
+            <StackPanel x:Name="Filled" Spacing="16">
+                <TextBox x:Name="EntrySearch" Width="320" HorizontalAlignment="Left" AutomationProperties.Name="Search your journal" PlaceholderText="Search your journal" TextChanged="OnSearchChanged" />
+                <Border Padding="20,4" Style="{StaticResource HubCardStyle}">
+                    <controls:JournalView x:Name="Entries" EntryOpened="OnEntryOpened" />
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

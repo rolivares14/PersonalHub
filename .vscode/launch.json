@@ -1,0 +1,6 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "PersonalHub", "type": "dotnet", "request": "launch", "projectPath": "${workspaceFolder}/src/PersonalHub.App/PersonalHub.App.csproj" }
+  ]
+}

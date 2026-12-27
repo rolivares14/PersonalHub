@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Copper accent, picked up by every built-in WinUI control. -->
+    <Color x:Key="SystemAccentColor">#D9702B</Color>
+    <Color x:Key="SystemAccentColorLight1">#E8833F</Color>
+    <Color x:Key="SystemAccentColorLight2">#F2935A</Color>
+    <Color x:Key="SystemAccentColorLight3">#F8B48A</Color>
+    <Color x:Key="SystemAccentColorDark1">#A84E17</Color>
+    <Color x:Key="SystemAccentColorDark2">#8A3F12</Color>
+    <Color x:Key="SystemAccentColorDark3">#64300F</Color>
+
+    <!-- Readable on both themes; the title bar icon does not follow theme changes. -->
+    <SolidColorBrush x:Key="HubLogoBrush" Color="#D9702B" />
+
+    <!-- Let the window background show through the navigation control. -->
+    <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
+    <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="Transparent" />
+
+    <ResourceDictionary.ThemeDictionaries>
+        <!-- "Default" is the dark theme. -->
+        <ResourceDictionary x:Key="Default">
+            <SolidColorBrush x:Key="HubChart0Brush" Color="#e76624" />
+            <SolidColorBrush x:Key="HubChart1Brush" Color="#338ced" />
+            <SolidColorBrush x:Key="HubChart2Brush" Color="#00a888" />
+            <SolidColorBrush x:Key="HubChart3Brush" Color="#d28e05" />
+            <SolidColorBrush x:Key="HubChart4Brush" Color="#e24d8b" />
+            <SolidColorBrush x:Key="HubChart5Brush" Color="#77777F" />
+            <SolidColorBrush x:Key="HubBadBrush" Color="#FF9A9A" />
+            <SolidColorBrush x:Key="HubGoodBrush" Color="#6CCB8F" />
+            <SolidColorBrush x:Key="HubGoodSoftBrush" Color="#336CCB8F" />
+            <SolidColorBrush x:Key="HubWindowBrush" Color="#141416" />
+            <SolidColorBrush x:Key="HubCardBrush" Color="#1E1E21" />
+            <SolidColorBrush x:Key="HubBorderBrush" Color="#303035" />
+            <SolidColorBrush x:Key="HubCopperBrush" Color="#F2935A" />
+            <SolidColorBrush x:Key="HubCopperSoftBrush" Color="#33E8833F" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="#73A84E17" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#8CA84E17" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="#59A84E17" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="HubChart0Brush" Color="#f47230" />
+            <SolidColorBrush x:Key="HubChart1Brush" Color="#257de0" />
+            <SolidColorBrush x:Key="HubChart2Brush" Color="#00b894" />
+            <SolidColorBrush x:Key="HubChart3Brush" Color="#f2a600" />
+            <SolidColorBrush x:Key="HubChart4Brush" Color="#ee7fac" />
+            <SolidColorBrush x:Key="HubChart5Brush" Color="#A39A93" />
+            <SolidColorBrush x:Key="HubBadBrush" Color="#B3261E" />
+            <SolidColorBrush x:Key="HubGoodBrush" Color="#1B6B3A" />
+            <SolidColorBrush x:Key="HubGoodSoftBrush" Color="#261B6B3A" />
+            <SolidColorBrush x:Key="HubWindowBrush" Color="#F6F3F0" />
+            <SolidColorBrush x:Key="HubCardBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="HubBorderBrush" Color="#E0D9D3" />
+            <SolidColorBrush x:Key="HubCopperBrush" Color="#A84E17" />
+            <SolidColorBrush x:Key="HubCopperSoftBrush" Color="#26D9702B" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="#33D9702B" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#47D9702B" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="#26D9702B" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="HighContrast">
+            <SolidColorBrush x:Key="HubChart0Brush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="HubChart1Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="HubChart2Brush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="HubChart3Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="HubChart4Brush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="HubChart5Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="HubBadBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="HubGoodBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="HubGoodSoftBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="HubWindowBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="HubCardBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="HubBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="HubCopperBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="HubCopperSoftBrush" Color="{ThemeResource SystemColorWindowColor}" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

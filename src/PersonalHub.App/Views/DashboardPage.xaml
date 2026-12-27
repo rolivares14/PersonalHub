@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="PersonalHub.App.Views.DashboardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:PersonalHub.App.Controls"
+    xmlns:core="using:PersonalHub.Core.Dashboard"
+    xmlns:app="using:PersonalHub.App">
+    <ScrollViewer Padding="28,20,28,28">
+        <StackPanel Spacing="16">
+            <StackPanel Spacing="4">
+                <TextBlock
+                    x:Name="GreetingText"
+                    AutomationProperties.AutomationId="PageTitle"
+                    AutomationProperties.HeadingLevel="Level1"
+                    Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock x:Name="DateText" Style="{StaticResource HubSecondaryTextStyle}" />
+            </StackPanel>
+
+            <controls:SampleDataNotice x:Name="SampleNotice" Changed="OnSampleChanged" />
+
+            <Grid x:Name="Cards" ColumnSpacing="16" RowSpacing="16">
+                <controls:StatTile x:Name="ProjectsTile" Glyph="&#xE81E;" Label="Active projects" Opened="OnTileOpened" Target="projects" />
+                <controls:StatTile x:Name="TasksTile" Glyph="&#xE73E;" Label="Open tasks" Opened="OnTileOpened" Target="projects" />
+                <controls:StatTile x:Name="NetWorthTile" Glyph="&#xE8C7;" Label="Net worth" Opened="OnTileOpened" Target="finance" />
+                <controls:StatTile x:Name="DocumentsTile" Glyph="&#xE8A5;" Label="Documents" Opened="OnTileOpened" Target="vault" />
+
+                <controls:HubCard
+                    x:Name="FocusCard"
+                    Title="This week's focus"
+                    MinHeight="260"
+                    Detail="{x:Bind WeekFocus.Summary, Mode=OneWay}"
+                    EmptyText="Tasks due in the next week will appear here.">
+                    <Grid RowSpacing="12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <ItemsControl ItemsSource="{x:Bind WeekFocus.Items, Mode=OneWay}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="core:FocusItem">
+                                    <CheckBox Content="{x:Bind Title}" IsChecked="{x:Bind IsDone, Mode=TwoWay}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ProgressBar
+                            Grid.Row="1"
+                            AutomationProperties.Name="This week's progress"
+                            Style="{StaticResource HubProgressBarStyle}"
+                            Value="{x:Bind WeekFocus.Percent, Mode=OneWay}" />
+                    </Grid>
+                </controls:HubCard>
+
+                <controls:HubCard x:Name="ComingUpCard" Title="Coming up" MinHeight="260" EmptyText="Reminders, bills, and milestones for the next two weeks will appear here.">
+                    <ItemsControl x:Name="ComingUpList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="core:ComingUp">
+                                <Grid Padding="0,12" BorderBrush="{ThemeResource HubBorderBrush}" BorderThickness="0,0,0,1" ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="100" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Foreground="{ThemeResource HubCopperBrush}" Text="{x:Bind app:Display.Date(Date)}" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </controls:HubCard>
+
+                <controls:HubCard x:Name="SpendingCard" Title="Spending" MinHeight="280" EmptyText="Your spending over time will appear here.">
+                    <Grid RowSpacing="12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock x:Name="SpendingTotal" Style="{StaticResource TitleTextBlockStyle}" />
+                            <TextBlock x:Name="SpendingChange" Style="{StaticResource HubSecondaryTextStyle}" />
+                        </StackPanel>
+                        <controls:AreaChart x:Name="SpendingChart" Grid.Row="1" MinHeight="130" />
+                    </Grid>
+                </controls:HubCard>
+
+                <controls:HubCard x:Name="AccountsCard" Title="Finances at a glance" MinHeight="280" EmptyText="Account balances will appear here.">
+                    <ItemsControl x:Name="AccountsList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="core:AccountBalance">
+                                <Grid Padding="0,10" ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon FontSize="16" Foreground="{ThemeResource HubCopperBrush}" Glyph="{x:Bind Glyph}" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="2" Text="{x:Bind app:Display.Money(Balance)}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </controls:HubCard>
+
+                <controls:HubCard x:Name="SavingsCard" Title="Savings goal" MinHeight="280" EmptyText="Set a goal to see your progress.">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                        <TextBlock x:Name="SavingsName" HorizontalAlignment="Center" Style="{StaticResource HubSecondaryTextStyle}" />
+                        <Grid Width="120" Height="120">
+                            <ProgressRing
+                                x:Name="SavingsRing"
+                                Width="120"
+                                Height="120"
+                                AutomationProperties.Name="Savings progress"
+                                Background="{ThemeResource HubBorderBrush}"
+                                IsIndeterminate="False" />
+                            <TextBlock
+                                x:Name="SavingsPercent"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource SubtitleTextBlockStyle}" />
+                        </Grid>
+                        <TextBlock x:Name="SavingsAmount" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </controls:HubCard>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

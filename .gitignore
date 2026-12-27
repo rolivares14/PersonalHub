@@ -1,0 +1,20 @@
+# Build output, including the installer
+bin/
+obj/
+artifacts/
+TestResults/
+*.msi
+.vs/
+*.user
+
+# Records and other personal data never belong here
+*.db
+*.db-*
+*.sqlite*
+settings.json
+last-reminder-check.txt
+reminder-error.txt
+.env*
+
+# Mockups with names and plans in them, kept on this PC only
+design/reference-images/

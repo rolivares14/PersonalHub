@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="PersonalHub.App.Views.ReportsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:app="using:PersonalHub.App"
+    xmlns:controls="using:PersonalHub.App.Controls"
+    xmlns:finance="using:PersonalHub.Core.Finance"
+    xmlns:core="using:PersonalHub.Core.Reports">
+    <Page.Resources>
+        <DataTemplate x:Key="LineTemplate" x:DataType="core:ReportLine">
+            <Grid Padding="0,10" ColumnSpacing="12" RowSpacing="6">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Text="{x:Bind Detail}" />
+                <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" AutomationProperties.Name="{x:Bind Title}" Style="{StaticResource HubProgressBarStyle}" Value="{x:Bind Percent}" />
+                <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind Note}" />
+            </Grid>
+        </DataTemplate>
+    </Page.Resources>
+
+    <ScrollViewer Padding="28,20,28,28">
+        <StackPanel Spacing="16">
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <StackPanel Spacing="4">
+                    <TextBlock AutomationProperties.AutomationId="PageTitle" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource TitleTextBlockStyle}" Text="Reports" />
+                    <TextBlock x:Name="RangeText" AutomationProperties.AutomationId="Range" Style="{StaticResource HubSecondaryTextStyle}" />
+                </StackPanel>
+                <ComboBox x:Name="PeriodChoice" Grid.Column="1" MinWidth="160" VerticalAlignment="Center" AutomationProperties.Name="Period" SelectedIndex="0" SelectionChanged="OnPeriodChanged">
+                    <x:String>This month</x:String>
+                    <x:String>Last month</x:String>
+                    <x:String>Last 3 months</x:String>
+                    <x:String>All time</x:String>
+                </ComboBox>
+            </Grid>
+            <controls:SampleDataNotice x:Name="SampleNotice" Changed="OnSampleChanged" />
+            <Grid x:Name="Cards" ColumnSpacing="16" RowSpacing="16">
+                <controls:StatTile x:Name="IncomeTile" Glyph="&#xE825;" Label="Money in" Opened="OnTileOpened" Target="finance" />
+                <controls:StatTile x:Name="SpentTile" Glyph="&#xE8C7;" Label="Money out" Opened="OnTileOpened" Target="finance" />
+                <controls:StatTile x:Name="NetTile" Glyph="&#xE9D2;" Label="Left over" Opened="OnTileOpened" Target="finance" />
+                <controls:StatTile x:Name="OverdueTile" Glyph="&#xE73E;" Label="Overdue tasks" Opened="OnTileOpened" Target="projects" />
+                <controls:HubCard x:Name="SpendingCard" Title="Where the money went" MinHeight="240" EmptyText="Nothing spent in this period.">
+                    <StackPanel Spacing="4">
+                        <TextBlock x:Name="CompareText" Style="{StaticResource HubSecondaryTextStyle}" />
+                        <ItemsControl x:Name="SpendingList" IsTabStop="False" ItemTemplate="{StaticResource LineTemplate}" />
+                    </StackPanel>
+                </controls:HubCard>
+                <controls:HubCard x:Name="BiggestCard" Title="Biggest expenses" MinHeight="240" EmptyText="Nothing spent in this period.">
+                    <ListView x:Name="BiggestList" AutomationProperties.Name="Biggest expenses" ItemClick="OnExpenseClicked" Style="{StaticResource RowListStyle}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="finance:TransactionLine">
+                                <Grid Padding="0,10" ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{x:Bind Transaction.Payee}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind app:Display.LongDate(Transaction.Date)}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{x:Bind app:Display.Money(Transaction.Amount)}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </controls:HubCard>
+                <controls:HubCard x:Name="ProjectsCard" Title="Project progress" Detail="As of today" MinHeight="200" EmptyText="No projects yet.">
+                    <ListView x:Name="ProjectList" AutomationProperties.Name="Project progress" ItemClick="OnLineClicked" ItemTemplate="{StaticResource LineTemplate}" Style="{StaticResource RowListStyle}" />
+                </controls:HubCard>
+                <controls:HubCard Title="What you wrote" MinHeight="200">
+                    <Grid ColumnSpacing="12" RowSpacing="12">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Style="{StaticResource HubSecondaryTextStyle}" Text="Personal journal entries" />
+                        <TextBlock x:Name="PersonalText" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Right" />
+                        <TextBlock Grid.Row="1" Style="{StaticResource HubSecondaryTextStyle}" Text="Project journal entries" />
+                        <TextBlock x:Name="ProjectText" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" />
+                        <TextBlock Grid.Row="2" Style="{StaticResource HubSecondaryTextStyle}" Text="Documents added" />
+                        <TextBlock x:Name="AddedText" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right" />
+                        <TextBlock Grid.Row="3" Style="{StaticResource HubSecondaryTextStyle}" Text="Documents edited" />
+                        <TextBlock x:Name="EditedText" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Right" />
+                    </Grid>
+                </controls:HubCard>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

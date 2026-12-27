@@ -1,0 +1,39 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- Never change UpgradeCode: it is how an update finds the version it replaces. -->
+  <Package Name="PersonalHub" Manufacturer="PersonalHub" Version="$(AppVersion)" UpgradeCode="D7995501-1A25-41E9-A478-C7D250D65B56" Scope="perUser" Compressed="yes">
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of PersonalHub is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon.ico" SourceFile="$(AppFiles)\Assets\AppIcon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <!-- The records are in %LOCALAPPDATA%\PersonalHub. Nothing here touches that folder, so updating and uninstalling keep them. -->
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="PersonalHub" />
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="App">
+      <Files Directory="INSTALLFOLDER" Include="$(AppFiles)\**">
+        <Exclude Files="$(AppFiles)\PersonalHub.exe" />
+      </Files>
+      <Component Directory="INSTALLFOLDER">
+        <File Id="AppExe" Source="$(AppFiles)\PersonalHub.exe" />
+      </Component>
+      <Component Directory="ProgramMenuFolder">
+        <Shortcut Id="StartMenu" Name="PersonalHub" Target="[INSTALLFOLDER]PersonalHub.exe" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon.ico" />
+        <RegistryValue Root="HKCU" Key="Software\PersonalHub" Name="StartMenu" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </Feature>
+
+    <!-- Opening the app once also points the reminder notifications at the installed copy. -->
+    <CustomAction Id="OpenApp" FileRef="AppExe" ExeCommand="" Execute="immediate" Return="asyncNoWait" />
+    <CustomAction Id="RemoveNotifications" FileRef="AppExe" ExeCommand="--remove-notifications" Execute="deferred" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="OpenApp" After="InstallFinalize" Condition="NOT REMOVE AND UILevel &gt; 2" />
+      <Custom Action="RemoveNotifications" Before="RemoveFiles" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="PersonalHub.App.Views.CalendarPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:app="using:PersonalHub.App"
+    xmlns:controls="using:PersonalHub.App.Controls"
+    xmlns:core="using:PersonalHub.Core.Calendar">
+    <Page.Resources>
+        <DataTemplate x:Key="LineTemplate" x:DataType="core:CalendarItem">
+            <Grid ColumnSpacing="6" Opacity="{x:Bind app:Display.Faded(IsDone)}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <FontIcon FontSize="11" Foreground="{ThemeResource HubCopperBrush}" Glyph="{x:Bind Glyph}" />
+                <TextBlock Grid.Column="1" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+            </Grid>
+        </DataTemplate>
+
+        <!-- Wide squares list what is on the day. Narrow ones only say how many things there are. -->
+        <DataTemplate x:Key="WideDayTemplate" x:DataType="core:CalendarDay">
+            <Grid Height="104" Padding="8,6" BorderBrush="{ThemeResource HubBorderBrush}" BorderThickness="0,1,0,0" Opacity="{x:Bind app:Display.FadedIfNot(IsInMonth)}" RowSpacing="2">
+                <Grid.RowDefinitions><RowDefinition Height="24" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                <Border Width="24" Height="24" HorizontalAlignment="Left" Background="{ThemeResource AccentFillColorDefaultBrush}" CornerRadius="12" Visibility="{x:Bind app:Display.VisibleIf(IsToday)}">
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" Text="{x:Bind app:Display.DayNumber(Date)}" />
+                </Border>
+                <TextBlock VerticalAlignment="Center" Text="{x:Bind app:Display.DayNumber(Date)}" Visibility="{x:Bind app:Display.VisibleIfNot(IsToday)}" />
+                <StackPanel Grid.Row="1" Spacing="2">
+                    <ItemsControl IsTabStop="False" ItemTemplate="{StaticResource LineTemplate}" ItemsSource="{x:Bind Shown}" />
+                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind More}" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="NarrowDayTemplate" x:DataType="core:CalendarDay">
+            <Grid Height="60" Padding="0,6" BorderBrush="{ThemeResource HubBorderBrush}" BorderThickness="0,1,0,0" Opacity="{x:Bind app:Display.FadedIfNot(IsInMonth)}">
+                <Grid.RowDefinitions><RowDefinition Height="24" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                <Border Width="24" Height="24" HorizontalAlignment="Center" Background="{ThemeResource AccentFillColorDefaultBrush}" CornerRadius="12" Visibility="{x:Bind app:Display.VisibleIf(IsToday)}">
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" Text="{x:Bind app:Display.DayNumber(Date)}" />
+                </Border>
+                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{x:Bind app:Display.DayNumber(Date)}" Visibility="{x:Bind app:Display.VisibleIfNot(IsToday)}" />
+                <TextBlock Grid.Row="1" HorizontalAlignment="Center" Foreground="{ThemeResource HubCopperBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind CountText}" />
+            </Grid>
+        </DataTemplate>
+        <Style x:Key="DayItemStyle" TargetType="GridViewItem" BasedOn="{StaticResource DefaultGridViewItemStyle}">
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+    </Page.Resources>
+
+    <ScrollViewer Padding="28,20,28,28">
+        <StackPanel Spacing="16">
+            <StackPanel Spacing="4">
+                <TextBlock AutomationProperties.AutomationId="PageTitle" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource TitleTextBlockStyle}" Text="Calendar" />
+                <TextBlock Style="{StaticResource HubSecondaryTextStyle}" Text="Due dates, bills, reminders, and milestones by day." />
+            </StackPanel>
+            <controls:SampleDataNotice x:Name="SampleNotice" Changed="OnSampleChanged" />
+            <Grid x:Name="Cards" ColumnSpacing="16" RowSpacing="16">
+                <Border Style="{StaticResource HubCardStyle}">
+                    <StackPanel Spacing="12">
+                        <Grid>
+                            <TextBlock x:Name="MonthText" VerticalAlignment="Center" AutomationProperties.AutomationId="Month" AutomationProperties.HeadingLevel="Level2" AutomationProperties.LiveSetting="Polite" Style="{StaticResource SubtitleTextBlockStyle}" />
+                            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+                                <Button Click="OnToday" Content="Today" />
+                                <Button AutomationProperties.Name="Previous month" Click="OnPrevious" ToolTipService.ToolTip="Previous month"><FontIcon FontSize="14" Glyph="&#xE76B;" /></Button>
+                                <Button AutomationProperties.Name="Next month" Click="OnNext" ToolTipService.ToolTip="Next month"><FontIcon FontSize="14" Glyph="&#xE76C;" /></Button>
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel>
+                            <Grid x:Name="WeekdayRow" Padding="0,0,0,8" />
+                            <GridView x:Name="DayGrid" Padding="0" AutomationProperties.Name="Days" ItemContainerStyle="{StaticResource DayItemStyle}" PreviewKeyDown="OnDayKey" ScrollViewer.VerticalScrollMode="Disabled" SelectionChanged="OnDayChosen" SizeChanged="OnGridResized">
+                                <GridView.ItemsPanel>
+                                    <ItemsPanelTemplate><controls:WeekPanel /></ItemsPanelTemplate>
+                                </GridView.ItemsPanel>
+                            </GridView>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <controls:HubCard x:Name="DayCard" VerticalAlignment="Top" EmptyText="Nothing on this day.">
+                    <ListView x:Name="ItemList" AutomationProperties.Name="On this day" ItemClick="OnItemClicked" Style="{StaticResource RowListStyle}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="core:CalendarItem">
+                                <Grid Padding="0,10" ColumnSpacing="12" Opacity="{x:Bind app:Display.Faded(IsDone)}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <FontIcon FontSize="16" Foreground="{ThemeResource HubCopperBrush}" Glyph="{x:Bind Glyph}" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{x:Bind Title}" TextWrapping="Wrap" />
+                                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind Detail}" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </controls:HubCard>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

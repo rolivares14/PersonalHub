@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="PersonalHub.App.Controls.JournalView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:app="using:PersonalHub.App"
+    xmlns:core="using:PersonalHub.Core.Projects">
+    <Grid>
+        <ListView x:Name="EntryList" AutomationProperties.Name="Journal entries" ItemClick="OnEntryClicked" Style="{StaticResource RowListStyle}">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="core:JournalEntry">
+                    <StackPanel Padding="0,16" BorderBrush="{ThemeResource HubBorderBrush}" BorderThickness="0,0,0,1" Spacing="4">
+                        <TextBlock Foreground="{ThemeResource HubCopperBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind app:Display.FullDate(Date)}" />
+                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Title}" />
+                        <TextBlock MaxWidth="720" MaxLines="8" HorizontalAlignment="Left" Style="{StaticResource HubSecondaryTextStyle}" Text="{x:Bind Text}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+        <TextBlock x:Name="NothingText" Margin="0,16" HorizontalAlignment="Center" Style="{StaticResource HubSecondaryTextStyle}" />
+    </Grid>
+</UserControl>

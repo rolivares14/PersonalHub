@@ -1,0 +1,30 @@
+<!-- Makes artifacts/PersonalHub-<version>.msi. Run: dotnet build installer
+     The version comes from PersonalHub.App.csproj. Raise it there before making an update. -->
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <Root>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..'))</Root>
+    <AppProject>$(Root)\src\PersonalHub.App\PersonalHub.App.csproj</AppProject>
+    <AppFiles>$(Root)\artifacts\app</AppFiles>
+    <AppVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(AppProject)')), '&lt;Version&gt;(.+?)&lt;').Groups[1].Value)</AppVersion>
+    <OutputPath>$(Root)\artifacts\</OutputPath>
+    <OutputName>PersonalHub-$(AppVersion)</OutputName>
+    <DefineConstants>AppFiles=$(AppFiles);AppVersion=$(AppVersion)</DefineConstants>
+    <DebugType>none</DebugType>
+    <!-- ICE03 and ICE60 object to language codes in Microsoft's own files. The others expect programs that are installed
+         for every user of the PC, and this one is for the current user only. -->
+    <SuppressIces>ICE03;ICE60;ICE38;ICE61;ICE64;ICE91</SuppressIces>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Package.wxs" />
+  </ItemGroup>
+
+  <Target Name="PublishApp" BeforeTargets="BeforeBuild">
+    <RemoveDir Directories="$(AppFiles)" />
+    <Exec Command="dotnet publish &quot;$(AppProject)&quot; -c Release -r win-x64 --self-contained --artifacts-path &quot;$(Root)\artifacts\build&quot; -o &quot;$(AppFiles)&quot; -p:DebugType=none -v q --nologo" />
+  </Target>
+</Project>
