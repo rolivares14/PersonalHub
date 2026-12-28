@@ -30,7 +30,7 @@ public static class Program
         Application.Start(start =>
         {
             SynchronizationContext.SetSynchronizationContext(new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread()));
-            new App(folder, notifier, opensReminders: args.Any(notifier.IsLink));
+            new App(folder, notifier, firstPage: args.Select(notifier.PageOf).FirstOrDefault(p => p is not null));
         });
         return 0;
     }

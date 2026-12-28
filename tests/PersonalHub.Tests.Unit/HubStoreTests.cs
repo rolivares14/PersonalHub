@@ -1,7 +1,11 @@
 using System.Diagnostics;
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using PersonalHub.Core;
 using PersonalHub.Core.Finance;
+using PersonalHub.Core.Fitness;
 using PersonalHub.Core.Projects;
 using PersonalHub.Core.Reminders;
 using PersonalHub.Core.Vault;
@@ -39,7 +43,9 @@ public sealed class HubStoreTests : IDisposable
         var task = new ProjectTask(Id(), project.Id, "T") { Status = ProjectTaskStatus.InProgress, Due = Today, MilestoneId = milestone.Id };
         var next = new ProjectTask(Id(), project.Id, "N") { DependsOn = [task.Id] };
         var entry = new JournalEntry(Id(), Today, "J") { ProjectId = project.Id, Text = "text" };
+        var undated = new Milestone(Id(), project.Id, "U");
         var folder = new VaultFolder(Id(), "F");
+        var inner = new VaultFolder(Id(), "G") { ParentId = folder.Id };
         var document = new VaultDocument(Id(), "D") { FolderId = folder.Id, IsFavorite = true, Tags = ["t"], Created = DateTime.Now, Edited = DateTime.Now, Text = "caf\u00e9" };
         var body = new DocumentBody(document.Id, "{rtf}");
         var loan = new Account(Id(), "A", AccountKind.Loan) { Opening = -0.1m, Rate = 5.25m, Borrowed = 10m };
@@ -58,10 +64,13 @@ public sealed class HubStoreTests : IDisposable
         var check = new StatementCheck(Id(), checking.Id, Today, -0.2m) { Transactions = [transaction.Id] };
         var trade = new HoldingTrade(Id(), holding.Id, Today, 0.5m, 3.1234m) { IsSale = true, Fees = 1m, WasCounted = true, TransactionId = transaction.Id };
         var price = new HoldingPrice(Id(), holding.Id, Today, 3.1234m);
+        var day = new FitnessDay(Id(), Today) { Steps = 9_876, Weight = 81.646627m, Workout = WorkoutKind.Both };
+        var emptyDay = new FitnessDay(Id(), Today.AddDays(1));
+        var plan = new FitnessPlan(FitnessPlan.OnlyId) { StepGoal = 8_000, WorkoutsPerWeek = 4, GoalWeight = 77.5m, Unit = WeightUnit.Kilograms, LogReminder = null, WorkoutReminder = new(6, 45) };
         IRecord[] all =
         [
             project, milestone, task, next, entry, folder, document, body, loan, checking, transaction, budget, bill, goal, holding, reminder,
-            split, share, paycheck, payday, setAside, check, trade, price,
+            undated, inner, split, share, paycheck, payday, setAside, check, trade, price, day, emptyDay, plan,
         ];
 
         _store.Save(all);
@@ -77,6 +86,7 @@ public sealed class HubStoreTests : IDisposable
             .. projects.Projects, .. projects.Milestones, .. projects.Tasks, .. projects.Journal, .. vault.Folders, .. vault.Documents,
             .. finance.Accounts, .. finance.Transactions, .. finance.Budgets, .. finance.Bills, .. finance.Goals, .. finance.Holdings, .. _store.Reminders(),
             .. finance.Paychecks, .. finance.Paydays, .. finance.SetAsides, .. finance.Checks, .. finance.Trades, .. finance.Prices,
+            .. _store.Fitness().Days, _store.Fitness().Plan,
         ];
         var byId = loaded.ToDictionary(r => r.Id);
         Assert.Equal(all.Length - 1, byId.Count);
@@ -126,6 +136,56 @@ public sealed class HubStoreTests : IDisposable
         Assert.Null(Assert.Single(_store.Projects().Journal).ProjectId);
         _store.Delete(folder);
         Assert.Null(Assert.Single(_store.Vault().Documents).FolderId);
+    }
+
+    [Fact]
+    public void Deleting_a_folder_moves_what_was_inside_up_one_level()
+    {
+        var top = new VaultFolder(Id(), "Top");
+        var middle = new VaultFolder(Id(), "Middle") { ParentId = top.Id };
+        var bottom = new VaultFolder(Id(), "Bottom") { ParentId = middle.Id };
+        var document = new VaultDocument(Id(), "D") { FolderId = middle.Id };
+        var deep = new VaultDocument(Id(), "E") { FolderId = bottom.Id };
+        _store.Save(top, middle, bottom, document, deep);
+
+        _store.Delete(middle);
+        var vault = _store.Vault();
+        Assert.Equal(["Top", "Top / Bottom"], vault.FolderTree().Select(f => f.Path));
+        Assert.Equal(top.Id, vault.Documents.Single(d => d.Id == document.Id).FolderId);
+
+        _store.Delete(top);
+        vault = _store.Vault();
+        Assert.Equal(["Bottom"], vault.FolderTree().Select(f => f.Path));
+        Assert.Null(vault.Documents.Single(d => d.Id == document.Id).FolderId);
+        Assert.Equal(bottom.Id, vault.Documents.Single(d => d.Id == deep.Id).FolderId);
+    }
+
+    [Fact]
+    public void Upgrading_from_the_version_before_subfolders_keeps_every_record()
+    {
+        var folder = Path.Combine(_folder, "old");
+        Directory.CreateDirectory(folder);
+        var options = new DbContextOptionsBuilder<HubDb>().UseSqlite($"Data Source={Path.Combine(folder, "personalhub.db")}").Options;
+        var (project, milestone, task, shelf, document) = (Id(), Id(), Id(), Id(), Id());
+        using (var db = new HubDb(options))
+        {
+            db.GetService<IMigrator>().Migrate("20261227024521_FinanceTools");
+            db.Database.ExecuteSql($"INSERT INTO Projects (Id, Name, Description, Status, Tags, TargetRelease, RepositoryFolder) VALUES ({project}, 'P', '', 'Active', '[]', '', '')");
+            db.Database.ExecuteSql($"INSERT INTO Milestones (Id, ProjectId, Name, Due) VALUES ({milestone}, {project}, 'M', '2026-12-31')");
+            db.Database.ExecuteSql($"INSERT INTO Tasks (Id, ProjectId, Title, Status, MilestoneId, DependsOn) VALUES ({task}, {project}, 'T', 'ToDo', {milestone}, '[]')");
+            db.Database.ExecuteSql($"INSERT INTO Folders (Id, Name) VALUES ({shelf}, 'F')");
+            db.Database.ExecuteSql($"INSERT INTO Documents (Id, Title, FolderId, IsFavorite, Tags, Created, Edited, Text) VALUES ({document}, 'D', {shelf}, 0, '[]', '2026-01-01 00:00:00', '2026-01-01 00:00:00', '')");
+        }
+
+        using var store = HubStore.OpenFolder(folder);
+        var projects = store.Projects();
+        Assert.Equal(new DateOnly(2026, 12, 31), Assert.Single(projects.Milestones).Due);
+        Assert.Equal(milestone, Assert.Single(projects.Tasks).MilestoneId);
+        var vault = store.Vault();
+        Assert.Null(Assert.Single(vault.Folders).ParentId);
+        Assert.Equal(shelf, Assert.Single(vault.Documents).FolderId);
+        Assert.Empty(store.Fitness().Days);
+        Assert.Equal(FitnessPlan.Default, store.Fitness().Plan);
     }
 
     [Fact]

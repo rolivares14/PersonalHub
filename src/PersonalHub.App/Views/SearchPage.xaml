@@ -9,10 +9,10 @@
         <CollectionViewSource x:Name="ResultSource" IsSourceGrouped="True" />
     </Page.Resources>
 
-    <ScrollViewer Padding="28,20,28,28">
-        <StackPanel Spacing="16">
-            <StackPanel Spacing="4">
-                <TextBlock AutomationProperties.AutomationId="PageTitle" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource TitleTextBlockStyle}" Text="Search" />
+    <ScrollViewer>
+        <StackPanel Padding="28,12,36,36" Spacing="16">
+            <StackPanel>
+                <TextBlock AutomationProperties.AutomationId="PageTitle" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource HubPageTitleStyle}" Text="Search" />
                 <TextBlock Style="{StaticResource HubSecondaryTextStyle}" Text="Find anything in your documents, projects, journal, and finances." />
             </StackPanel>
             <controls:SampleDataNotice x:Name="SampleNotice" Changed="OnSampleChanged" />

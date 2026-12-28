@@ -1,4 +1,5 @@
 using PersonalHub.Core.Finance;
+using PersonalHub.Core.Fitness;
 using PersonalHub.Core.Projects;
 using PersonalHub.Core.Reminders;
 using PersonalHub.Core.Vault;
@@ -42,7 +43,24 @@ public static class SampleData
         AddProjects(records, today);
         AddVault(records, today);
         AddFinance(records, today);
+        AddFitness(records, today);
         return records;
+    }
+
+    /// <summary>Over a year of days, so that every view of the history has something in it.</summary>
+    private static void AddFitness(List<object> records, DateOnly today)
+    {
+        records.Add(new FitnessPlan(FitnessPlan.OnlyId) { Unit = WeightUnit.Pounds, GoalWeight = Weights.ToKilograms(170m, WeightUnit.Pounds) });
+        for (var ago = 420; ago >= 0; ago--)
+        {
+            if (ago % 23 == 5) continue; // A day that was not logged.
+            Add(records, id => new FitnessDay(id, today.AddDays(-ago))
+            {
+                Steps = ago == 0 ? 6_400 : 5_500 + (ago * 1_373 % 6_500),
+                Weight = ago % 7 == 0 ? Weights.ToKilograms(176m + (ago / 30m) + (ago % 3 * 0.4m), WeightUnit.Pounds) : null,
+                Workout = (ago % 7) switch { 1 => WorkoutKind.Weights, 3 => WorkoutKind.Cardio, 5 => ago % 2 == 0 ? WorkoutKind.Both : null, _ => null },
+            });
+        }
     }
 
     /// <summary>IDs one millisecond apart, so that records keep the order they are written in here.</summary>
@@ -61,8 +79,8 @@ public static class SampleData
     {
         Project NewProject(string name, string description, ProjectStatus status, params string[] tags) =>
             Add(records, id => new Project(id, name) { Description = description, Status = status, Tags = tags });
-        Milestone NewMilestone(Project p, string name, int days) =>
-            Add(records, id => new Milestone(id, p.Id, name, today.AddDays(days)));
+        Milestone NewMilestone(Project p, string name, int? days) =>
+            Add(records, id => new Milestone(id, p.Id, name, days is null ? null : today.AddDays(days.Value)));
         ProjectTask NewTask(Project p, string title, ProjectTaskStatus status, int? days = null, Milestone? milestone = null, params ProjectTask[] after) =>
             Add(records, id => new ProjectTask(id, p.Id, title)
             {
@@ -104,6 +122,7 @@ public static class SampleData
         NewTask(c, "Sample decision", ProjectTaskStatus.ToDo, 15);
 
         var d = NewProject("Sample project D", "A made-up project on hold.", ProjectStatus.OnHold, "Sample");
+        NewMilestone(d, "Sample milestone without a date", null);
         NewTask(d, "Sample first step", ProjectTaskStatus.Done);
         NewTask(d, "Sample next step", ProjectTaskStatus.ToDo);
 
@@ -163,10 +182,12 @@ public static class SampleData
     private static void AddVault(List<object> records, DateOnly today)
     {
         var count = 0;
-        var folders = ((string, int)[])[("Personal", 5), ("Work", 7), ("Projects", 5), ("Learning", 5), ("Travel", 3), ("Reference", 8)];
-        foreach (var (name, notes) in folders)
+        var folders = ((string, string?, int)[])[("Personal", null, 5), ("Work", null, 5), ("Meetings", "Work", 2), ("Projects", null, 5), ("Learning", null, 5), ("Travel", null, 3), ("Reference", null, 8)];
+        var ids = new Dictionary<string, Guid>();
+        foreach (var (name, parent, notes) in folders)
         {
-            var folder = Add(records, id => new VaultFolder(id, name));
+            var folder = Add(records, id => new VaultFolder(id, name) { ParentId = parent is null ? null : ids[parent] });
+            ids[name] = folder.Id;
             if (count == 0)
             {
                 var guide = NewDocument("Sample guide", folder.Id, 1, GuideText, true, ["guide", "sample"]);

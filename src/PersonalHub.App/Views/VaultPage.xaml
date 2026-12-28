@@ -11,12 +11,12 @@
         <CollectionViewSource x:Name="LibrarySource" IsSourceGrouped="True" />
     </Page.Resources>
 
-    <ScrollViewer Padding="28,20,28,28">
-        <StackPanel Spacing="16">
-            <Grid ColumnSpacing="16">
+    <ScrollViewer>
+        <StackPanel Padding="28,12,36,36" Spacing="16">
+            <Grid x:Name="Header" ColumnSpacing="16" RowSpacing="12">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                <StackPanel Spacing="4">
-                    <TextBlock AutomationProperties.AutomationId="PageTitle" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource TitleTextBlockStyle}" Text="Knowledge Vault" />
+                <StackPanel>
+                    <TextBlock AutomationProperties.AutomationId="PageTitle" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource HubPageTitleStyle}" Text="Knowledge Vault" />
                     <TextBlock Style="{StaticResource HubSecondaryTextStyle}" Text="Documents, notes, PDFs, and your personal library." />
                 </StackPanel>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
@@ -39,7 +39,7 @@
                     <ListView x:Name="LibraryList" AutomationProperties.Name="Library" IsItemClickEnabled="True" ItemClick="OnLibraryClicked" SelectionChanged="OnLibraryChanged" SelectionMode="Single">
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="core:LibraryEntry">
-                                <Grid ColumnSpacing="12">
+                                <Grid Margin="{x:Bind app:Display.Indent(Depth)}" ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                     <FontIcon FontSize="16" Foreground="{ThemeResource HubCopperBrush}" Glyph="{x:Bind Glyph}" />
                                     <TextBlock Grid.Column="1" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
@@ -51,7 +51,7 @@
                             <GroupStyle>
                                 <GroupStyle.HeaderTemplate>
                                     <DataTemplate x:DataType="core:LibraryGroup">
-                                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Name}" />
+                                        <TextBlock Style="{StaticResource HubSectionStyle}" Text="{x:Bind Name}" />
                                     </DataTemplate>
                                 </GroupStyle.HeaderTemplate>
                             </GroupStyle>

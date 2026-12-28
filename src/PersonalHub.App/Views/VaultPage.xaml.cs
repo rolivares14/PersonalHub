@@ -29,6 +29,7 @@ public sealed partial class VaultPage : Page, IRecordPage, IPlacePage
     public VaultPage()
     {
         InitializeComponent();
+        HeaderFlow.Attach(Header);
         NothingYet.Show(NavigationCatalog.Find(NavigationCatalog.VaultKey)!);
     }
 
@@ -186,7 +187,7 @@ public sealed partial class VaultPage : Page, IRecordPage, IPlacePage
             .FirstOrDefault(t => t.Content is DocumentView view && view.Document.Id == document.Id);
         if (tab is null)
         {
-            var view = new DocumentView(_shell, document, _data.Folders);
+            var view = new DocumentView(_shell, document, _data.FolderTree());
             tab = new TabViewItem
             {
                 Header = document.Title,
@@ -306,7 +307,8 @@ public sealed partial class VaultPage : Page, IRecordPage, IPlacePage
         return holder;
     }
 
-    private async void OnNewFolder(object sender, RoutedEventArgs e) => await EditFolder(new(Guid.CreateVersion7(), ""), isNew: true);
+    private async void OnNewFolder(object sender, RoutedEventArgs e) => await EditFolder(
+        new(Guid.CreateVersion7(), "") { ParentId = (LibraryList.SelectedItem as LibraryEntry)?.Filter.FolderId }, isNew: true);
 
     private async void OnEditFolder(object sender, RoutedEventArgs e)
     {
@@ -320,11 +322,19 @@ public sealed partial class VaultPage : Page, IRecordPage, IPlacePage
     {
         var form = new FormDialog(_shell, isNew ? "New folder" : "Edit folder", canDelete: !isNew);
         var name = form.AddText("Name", folder.Name, required: true);
-        form.AddCheck(() => _data.Folders.Any(f => f.Id != folder.Id && f.Name.Equals(name(), StringComparison.CurrentCultureIgnoreCase))
-            ? "There is already a folder with that name." : null);
-        if (!await form.EditAsync(folder, () => folder with { Name = name() }, folder.Name, "Its documents move to the inbox.")) return;
+
+        // A folder cannot go inside itself or anything in it.
+        var within = _data.FoldersWithin(folder.Id);
+        var parents = _data.FolderTree().Where(f => !within.Contains(f.Folder.Id)).ToList();
+        var chosen = form.AddChoice("Inside", parents.Select(f => f.Path).Prepend("No other folder"), parents.FindIndex(f => f.Folder.Id == folder.ParentId) + 1);
+        Guid? Parent() => chosen() <= 0 ? null : parents[chosen() - 1].Folder.Id;
+        form.AddCheck(() => _data.Folders.Any(f => f.Id != folder.Id && f.ParentId == Parent() && f.Name.Equals(name(), StringComparison.CurrentCultureIgnoreCase))
+            ? "There is already a folder with that name there." : null);
+        if (!await form.EditAsync(folder, () => folder with { Name = name(), ParentId = Parent() }, folder.Name, folder.ParentId is null
+            ? "Its documents move to the inbox, and any subfolders are kept."
+            : $"Its documents and subfolders move to \"{_data.FolderName(folder.ParentId)}\".")) return;
         Reload(new(LibraryView.Folder, FolderId: folder.Id));
-        foreach (var view in OpenDocuments) view.ShowFolders(_data.Folders);
+        foreach (var view in OpenDocuments) view.ShowFolders(_data.FolderTree());
     }
 
     private void OnFilledSizeChanged(object sender, SizeChangedEventArgs e)

@@ -11,7 +11,7 @@
                 <DataTemplate x:DataType="core:JournalEntry">
                     <StackPanel Padding="0,16" BorderBrush="{ThemeResource HubBorderBrush}" BorderThickness="0,0,0,1" Spacing="4">
                         <TextBlock Foreground="{ThemeResource HubCopperBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind app:Display.FullDate(Date)}" />
-                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Title}" />
+                        <TextBlock FontSize="17" Style="{StaticResource HubRowTitleStyle}" Text="{x:Bind Title}" TextWrapping="Wrap" />
                         <TextBlock MaxWidth="720" MaxLines="8" HorizontalAlignment="Left" Style="{StaticResource HubSecondaryTextStyle}" Text="{x:Bind Text}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </DataTemplate>

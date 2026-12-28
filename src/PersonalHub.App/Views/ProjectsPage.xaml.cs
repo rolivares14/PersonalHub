@@ -23,6 +23,7 @@ public sealed partial class ProjectsPage : Page, INotifyPropertyChanged, IRecord
     public ProjectsPage()
     {
         InitializeComponent();
+        HeaderFlow.Attach(Header);
         NothingYet.Show(NavigationCatalog.Find(NavigationCatalog.ProjectsKey)!);
     }
 
@@ -156,7 +157,7 @@ public sealed partial class ProjectsPage : Page, INotifyPropertyChanged, IRecord
         var status = form.AddChoice("Status", Enum.GetValues<ProjectStatus>().Select(ProjectBoard.StatusName), (int)project.Status);
         var tags = form.AddText("Tags, separated by commas", string.Join(", ", project.Tags));
         var release = form.AddText("Target release", project.TargetRelease);
-        var due = form.AddDate("Due", project.Due);
+        var due = form.AddDate("Due (optional)", project.Due);
         var repository = form.AddFolder("Repository folder, for Git activity", project.RepositoryFolder);
         form.AddCheck(() => repository().Length > 0 && !Directory.Exists(repository()) ? "That repository folder does not exist." : null);
         var saved = await Edit(form, project, () => project with
@@ -183,12 +184,12 @@ public sealed partial class ProjectsPage : Page, INotifyPropertyChanged, IRecord
 
     private async Task EditTask(ProjectTask task, bool isNew)
     {
-        var milestones = _data.Milestones.Where(m => m.ProjectId == task.ProjectId).OrderBy(m => m.Due).ToList();
+        var milestones = _data.Milestones.Where(m => m.ProjectId == task.ProjectId).OrderBy(m => m.Due ?? DateOnly.MaxValue).ToList();
         var others = _data.PossibleDependencies(task);
         var form = new FormDialog(_shell, isNew ? "New task" : "Edit task", canDelete: !isNew);
         var title = form.AddText("Task", task.Title, required: true);
         var status = form.AddChoice("Status", ["To do", "In progress", "Done"], (int)task.Status);
-        var due = form.AddDate("Due", task.Due);
+        var due = form.AddDate("Due (optional)", task.Due);
         var milestone = form.AddChoice("Milestone", milestones.Select(m => m.Name).Prepend("None"), milestones.FindIndex(m => m.Id == task.MilestoneId) + 1);
         var dependsOn = form.AddChecks("Can only start after", others.Select(t => (t.Title, task.DependsOn.Contains(t.Id))).ToList());
         await Edit(form, task, () => task with
@@ -203,17 +204,19 @@ public sealed partial class ProjectsPage : Page, INotifyPropertyChanged, IRecord
 
     private async void OnNewMilestone(object sender, RoutedEventArgs e)
     {
-        if (Current is not null) await EditMilestone(new(Guid.CreateVersion7(), Current.Project.Id, "", DateOnly.FromDateTime(DateTime.Now)), isNew: true);
+        if (Current is not null) await EditMilestone(new(Guid.CreateVersion7(), Current.Project.Id, ""), isNew: true);
     }
 
     private async void OnMilestoneClicked(object sender, ItemClickEventArgs e) => await EditMilestone(((MilestoneItem)e.ClickedItem).Record, isNew: false);
+
+    private async void OnEditMilestone(object sender, RoutedEventArgs e) => await EditMilestone(((MilestoneItem)((FrameworkElement)sender).Tag).Record, isNew: false);
 
     private async Task EditMilestone(Milestone milestone, bool isNew)
     {
         var form = new FormDialog(_shell, isNew ? "New milestone" : "Edit milestone", canDelete: !isNew);
         var name = form.AddText("Name", milestone.Name, required: true);
-        var due = form.AddDate("Due", milestone.Due, required: true);
-        await Edit(form, milestone, () => milestone with { Name = name(), Due = due()!.Value },
+        var due = form.AddDate("Due (optional)", milestone.Due);
+        await Edit(form, milestone, () => milestone with { Name = name(), Due = due() },
             milestone.Name, "Its tasks are kept. This cannot be undone.");
     }
 
@@ -251,6 +254,7 @@ public sealed partial class ProjectsPage : Page, INotifyPropertyChanged, IRecord
         ReleaseText.Text = Current.Project.TargetRelease is { Length: > 0 } release ? release : "Not set";
         DueText.Text = Display.LongDate(Current.Project.Due);
         MilestonesCard.IsEmpty = Current.Milestones.Count == 0;
+        NoMilestonesText.Visibility = Display.VisibleIf(Current.Milestones.Count == 0);
         var git = _git.GetValueOrDefault(Current.Project.Id);
         RecentCommits.ItemsSource = git.Commits?.Take(3).ToList();
         CommitsCard.IsEmpty = git.Commits is not { Count: > 0 };
@@ -284,14 +288,16 @@ public sealed partial class ProjectsPage : Page, INotifyPropertyChanged, IRecord
 
         var tab = DetailTabs.SelectedItem;
         TasksPanel.Visibility = Display.VisibleIf(tab == TasksTab);
-        NewMilestoneButton.Visibility = Display.VisibleIf(tab == MilestonesTab);
+        MilestonesPanel.Visibility = Display.VisibleIf(tab == MilestonesTab);
         JournalPanel.Visibility = Display.VisibleIf(tab == JournalTab);
-        EventsPanel.Visibility = Display.VisibleIf(tab != TasksTab && tab != JournalTab);
+        EventsPanel.Visibility = Display.VisibleIf(tab == TimelineTab || tab == ActivityTab);
         if (tab == TasksTab)
         {
             ShowTasks();
             return;
         }
+
+        if (tab == MilestonesTab) return; // Its list follows the selected project by itself.
 
         if (tab == JournalTab)
         {
@@ -300,8 +306,7 @@ public sealed partial class ProjectsPage : Page, INotifyPropertyChanged, IRecord
         }
 
         var (events, emptyText) = tab == ActivityTab ? (Current.Activity(), "No activity yet.")
-            : tab == TimelineTab ? (Current.Timeline(), "Nothing has a date yet.")
-            : (Current.Timeline().Where(x => x.Kind == "Milestone").ToList(), "No milestones yet.");
+            : (Current.Timeline(), "Nothing has a date yet.");
         EventList.ItemsSource = events;
         NoEventsText.Text = events.Count == 0 ? emptyText : "";
         NoEventsText.Visibility = Display.VisibleIf(events.Count == 0);

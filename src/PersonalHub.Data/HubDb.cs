@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using PersonalHub.Core;
 using PersonalHub.Core.Finance;
+using PersonalHub.Core.Fitness;
 using PersonalHub.Core.Projects;
 using PersonalHub.Core.Reminders;
 using PersonalHub.Core.Vault;
@@ -38,7 +39,8 @@ internal sealed class HubDb(DbContextOptions<HubDb> options) : DbContext(options
         var journal = Table<JournalEntry>(model, "Journal");
         BelongsTo<JournalEntry, Project>(journal, nameof(JournalEntry.ProjectId), DeleteBehavior.SetNull);
 
-        Table<VaultFolder>(model, "Folders");
+        var folders = Table<VaultFolder>(model, "Folders");
+        BelongsTo<VaultFolder, VaultFolder>(folders, nameof(VaultFolder.ParentId), DeleteBehavior.SetNull);
         var documents = Table<VaultDocument>(model, "Documents");
         BelongsTo<VaultDocument, VaultFolder>(documents, nameof(VaultDocument.FolderId), DeleteBehavior.SetNull);
         Table<DocumentBody>(model, "DocumentBodies")
@@ -82,6 +84,8 @@ internal sealed class HubDb(DbContextOptions<HubDb> options) : DbContext(options
         BelongsTo<HoldingPrice, Holding>(prices, nameof(HoldingPrice.HoldingId), DeleteBehavior.Cascade);
         prices.HasIndex(p => new { p.HoldingId, p.Date }).IsUnique();
         Table<Reminder>(model, "Reminders");
+        Table<FitnessDay>(model, "FitnessDays").HasIndex(d => d.Date).IsUnique();
+        Table<FitnessPlan>(model, "FitnessPlan");
         model.Entity<DatedAmount>().ToTable("InvestmentHistory").HasKey(d => d.Date);
     }
 

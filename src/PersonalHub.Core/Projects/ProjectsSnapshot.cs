@@ -16,7 +16,7 @@ public sealed record Project(Guid Id, string Name) : IRecord
     public string RepositoryFolder { get; init; } = "";
 }
 
-public sealed record Milestone(Guid Id, Guid ProjectId, string Name, DateOnly Due) : IRecord;
+public sealed record Milestone(Guid Id, Guid ProjectId, string Name, DateOnly? Due = null) : IRecord;
 
 public sealed record ProjectTask(Guid Id, Guid ProjectId, string Title) : IRecord
 {

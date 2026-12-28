@@ -15,7 +15,7 @@
     <!-- Bundles the Windows App SDK so the app starts without a separate runtime install. -->
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <AssemblyName>PersonalHub</AssemblyName>
-    <Version>0.1.0</Version>
+    <Version>0.9.0</Version>
     <EnableMsixTooling>false</EnableMsixTooling>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -37,6 +37,7 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <!-- Only the parts in use. The full Microsoft.WindowsAppSDK package adds about 50 MB of AI files. -->
+    <PackageReference Include="QRCoder" Version="1.10.0" />
     <PackageReference Include="Microsoft.WindowsAppSDK.Foundation" Version="2.7.2" />
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
   </ItemGroup>

@@ -51,7 +51,8 @@ public sealed partial class PdfView : UserControl
 
     public IReadOnlyList<PdfMark> Marks { get; private set; } = [];
 
-    private int PageNow => ((PageList.ItemsPanelRoot as ItemsStackPanel)?.FirstVisibleIndex ?? 0) + 1;
+    /// <summary>Right after a long jump the list does not know yet which page is in front, and says -1.</summary>
+    private int PageNow => Math.Max(0, (PageList.ItemsPanelRoot as ItemsStackPanel)?.FirstVisibleIndex ?? 0) + 1;
 
     public void Close()
     {
@@ -136,6 +137,8 @@ public sealed partial class PdfView : UserControl
             PageBox.Text = "1";
             PageTools.Visibility = Visibility.Visible;
             AddNoteButton.IsEnabled = true;
+            NextButton.IsEnabled = sizes.Count > 1;
+            if (IsLoaded) Focus(FocusState.Programmatic); // So the keyboard scrolls the pages right away.
         }
         catch (Exception) when (!_isClosed)
         {
@@ -190,6 +193,45 @@ public sealed partial class PdfView : UserControl
     private void ShowPageNumber()
     {
         if (PageBox.FocusState == FocusState.Unfocused) PageBox.Text = PageNow.ToString();
+        if (_scroller is null) return;
+        BackButton.IsEnabled = _scroller.VerticalOffset > 1;
+        NextButton.IsEnabled = _scroller.VerticalOffset < _scroller.ScrollableHeight - 1;
+    }
+
+    private void OnPreviousPage(object sender, RoutedEventArgs e) => GoTo(PageNow - 1);
+
+    private void OnNextPage(object sender, RoutedEventArgs e) => GoTo(PageNow + 1);
+
+    private void ScrollTo(double offset) => _scroller?.ChangeView(null, Math.Clamp(offset, 0, _scroller.ScrollableHeight), null, disableAnimation: true);
+
+    private void OnKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        // The page number is a text box, and Space presses a button.
+        if (_scroller is null || e.OriginalSource is TextBox || (e.Key == VirtualKey.Space && e.OriginalSource is Button)) return;
+        var screen = _scroller.ViewportHeight * 0.9;
+        switch (e.Key)
+        {
+            case VirtualKey.PageDown or VirtualKey.Space: ScrollTo(_scroller.VerticalOffset + screen); break;
+            case VirtualKey.PageUp: ScrollTo(_scroller.VerticalOffset - screen); break;
+            case VirtualKey.Down: ScrollTo(_scroller.VerticalOffset + 60); break;
+            case VirtualKey.Up: ScrollTo(_scroller.VerticalOffset - 60); break;
+            case VirtualKey.Right: GoTo(PageNow + 1); break;
+            case VirtualKey.Left: GoTo(PageNow - 1); break;
+            case VirtualKey.Home: ScrollTo(0); break;
+            case VirtualKey.End: ScrollTo(_scroller.ScrollableHeight); break;
+            default: return;
+        }
+
+        e.Handled = true;
+    }
+
+    /// <summary>The wheel moves the pages from anywhere on the tab. Over the pages themselves, the list has already done it.</summary>
+    private void OnWheel(object sender, PointerRoutedEventArgs e)
+    {
+        var wheel = e.GetCurrentPoint(this).Properties;
+        if (_scroller is null || wheel.IsHorizontalMouseWheel || PageList.ItemsSource is null) return;
+        ScrollTo(_scroller.VerticalOffset - wheel.MouseWheelDelta);
+        e.Handled = true;
     }
 
     private void GoTo(int page)

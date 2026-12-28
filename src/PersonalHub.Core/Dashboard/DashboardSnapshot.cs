@@ -45,7 +45,7 @@ public sealed record DashboardSnapshot
         var bills = finance.BillsDueWithin(today, 14).Select(b => new ComingUp(b.Due, $"{b.Name} due"));
         var milestones = projects.Milestones
             .Where(m => active.Contains(m.ProjectId) && m.Due >= today && m.Due <= today.AddDays(14))
-            .Select(m => new ComingUp(m.Due, m.Name));
+            .Select(m => new ComingUp(m.Due!.Value, m.Name));
         var reminded = reminders.Where(r => !r.IsDone && r.Date <= today.AddDays(14)).Select(r => new ComingUp(r.Date, r.Title));
         var goals = finance.Goals.Select(g => g with { Saved = finance.SavedFor(g) }).ToList();
         return new()

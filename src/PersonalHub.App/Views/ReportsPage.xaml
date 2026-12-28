@@ -20,12 +20,12 @@
         </DataTemplate>
     </Page.Resources>
 
-    <ScrollViewer Padding="28,20,28,28">
-        <StackPanel Spacing="16">
-            <Grid ColumnSpacing="16">
+    <ScrollViewer>
+        <StackPanel Padding="28,12,36,36" Spacing="16">
+            <Grid x:Name="Header" ColumnSpacing="16" RowSpacing="12">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                <StackPanel Spacing="4">
-                    <TextBlock AutomationProperties.AutomationId="PageTitle" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource TitleTextBlockStyle}" Text="Reports" />
+                <StackPanel>
+                    <TextBlock AutomationProperties.AutomationId="PageTitle" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource HubPageTitleStyle}" Text="Reports" />
                     <TextBlock x:Name="RangeText" AutomationProperties.AutomationId="Range" Style="{StaticResource HubSecondaryTextStyle}" />
                 </StackPanel>
                 <ComboBox x:Name="PeriodChoice" Grid.Column="1" MinWidth="160" VerticalAlignment="Center" AutomationProperties.Name="Period" SelectedIndex="0" SelectionChanged="OnPeriodChanged">
@@ -37,10 +37,10 @@
             </Grid>
             <controls:SampleDataNotice x:Name="SampleNotice" Changed="OnSampleChanged" />
             <Grid x:Name="Cards" ColumnSpacing="16" RowSpacing="16">
-                <controls:StatTile x:Name="IncomeTile" Glyph="&#xE825;" Label="Money in" Opened="OnTileOpened" Target="finance" />
-                <controls:StatTile x:Name="SpentTile" Glyph="&#xE8C7;" Label="Money out" Opened="OnTileOpened" Target="finance" />
+                <controls:StatTile x:Name="IncomeTile" Glyph="&#xE896;" Label="Money in" Opened="OnTileOpened" Target="finance" />
+                <controls:StatTile x:Name="SpentTile" Glyph="&#xE898;" Label="Money out" Opened="OnTileOpened" Target="finance" />
                 <controls:StatTile x:Name="NetTile" Glyph="&#xE9D2;" Label="Left over" Opened="OnTileOpened" Target="finance" />
-                <controls:StatTile x:Name="OverdueTile" Glyph="&#xE73E;" Label="Overdue tasks" Opened="OnTileOpened" Target="projects" />
+                <controls:StatTile x:Name="OverdueTile" Glyph="&#xE916;" Label="Overdue tasks" Opened="OnTileOpened" Target="projects" />
                 <controls:HubCard x:Name="SpendingCard" Title="Where the money went" MinHeight="240" EmptyText="Nothing spent in this period.">
                     <StackPanel Spacing="4">
                         <TextBlock x:Name="CompareText" Style="{StaticResource HubSecondaryTextStyle}" />

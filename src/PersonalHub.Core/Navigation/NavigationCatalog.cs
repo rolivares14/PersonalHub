@@ -8,6 +8,7 @@ public static class NavigationCatalog
     public const string ProjectsKey = "projects";
     public const string JournalKey = "journal";
     public const string FinanceKey = "finance";
+    public const string FitnessKey = "fitness";
     public const string SearchKey = "search";
     public const string RemindersKey = "reminders";
     public const string ReportsKey = "reports";
@@ -26,6 +27,8 @@ public static class NavigationCatalog
             NavigationGroup.Main, "No entries yet", "Write about your day, an idea, or anything else you want to keep."),
         new(FinanceKey, "Finance Manager", "Accounts, budgets, bills, savings, debt, and investments.", "\uE8C7",
             NavigationGroup.Main, "No accounts yet", "Accounts and transactions you add will appear here."),
+        new(FitnessKey, "Fitness", "Steps, workouts, and weight against your targets.", "\uE95E",
+            NavigationGroup.Main, "Nothing logged yet", "Log a day to start your history."),
         new(SearchKey, "Search", "Find anything in your workspace.", "\uE721",
             NavigationGroup.Workspace, "Search everything", "Type any words from a document, project, task, journal entry, or transaction."),
         new(RemindersKey, "Reminders", "Things you asked to be reminded about.", "\uE916",

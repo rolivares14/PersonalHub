@@ -39,6 +39,7 @@ public sealed partial class MainWindow : Window
         [NavigationCatalog.JournalKey] = typeof(JournalPage),
         [NavigationCatalog.VaultKey] = typeof(VaultPage),
         [NavigationCatalog.FinanceKey] = typeof(FinancePage),
+        [NavigationCatalog.FitnessKey] = typeof(FitnessPage),
         [NavigationCatalog.SearchKey] = typeof(SearchPage),
         [NavigationCatalog.RemindersKey] = typeof(RemindersPage),
         [NavigationCatalog.ReportsKey] = typeof(ReportsPage),
@@ -60,8 +61,9 @@ public sealed partial class MainWindow : Window
     private Action? _whenLoaded;
     private bool _isNoting;
 
-    public MainWindow(JsonSettingsStore store, HubStore data, ReminderNotifier notifier)
+    public MainWindow(JsonSettingsStore store, HubStore data, ReminderNotifier notifier, PhoneListener phone)
     {
+        Phone = phone;
         _notifier = notifier;
         _store = store;
         _real = data;
@@ -82,6 +84,7 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) =>
         {
             clock.Stop();
+            Phone.Dispose();
             DataClosing?.Invoke(this, EventArgs.Empty);
             Data.Dispose();
         };
@@ -104,6 +107,18 @@ public sealed partial class MainWindow : Window
         ShowDueReminders();
         PlanNotifications(isStart: true);
         ReadNewFiles();
+        Phone.Updated += (_, _) => DispatcherQueue.TryEnqueue(ShowPhoneUpdate);
+        Phone.Resume();
+    }
+
+    /// <summary>Takes in steps, weight and workouts from the phone over Wi-Fi. They always go to the user's own records.</summary>
+    public PhoneListener Phone { get; }
+
+    private void ShowPhoneUpdate()
+    {
+        PlanNotifications();
+        ShowDueReminders();
+        (ContentFrame.Content as IRefreshPage)?.Refresh();
     }
 
     /// <summary>Raised before the current records go away, so that anything not saved yet can be.</summary>
@@ -258,14 +273,14 @@ public sealed partial class MainWindow : Window
 
     public bool AreNotificationsOff => _notifier.IsTurnedOff();
 
-    /// <summary>Always follows the user's own reminders, never the sample ones.</summary>
+    /// <summary>Always follows the user's own reminders and targets, never the sample ones.</summary>
     private void PlanNotifications(bool isStart = false)
     {
         if (Data.IsSample && !isStart) return;
         try
         {
             if (isStart) _notifier.Register();
-            _notifier.Plan(_real.Reminders());
+            _notifier.Plan(_real);
             NotificationProblem = null;
         }
         catch (Exception ex) when (ex is COMException or IOException or UnauthorizedAccessException)
@@ -275,9 +290,9 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>For a clicked notification. Leaves an open form alone, so nothing typed is lost.</summary>
-    public void ShowReminders()
+    public void ShowFromNotification(string page)
     {
-        if (!IsDialogOpen) Navigate(NavigationCatalog.RemindersKey);
+        if (!IsDialogOpen) Navigate(page);
     }
 
     private void OnDueClicked(object sender, ItemClickEventArgs e)
@@ -397,6 +412,7 @@ public sealed partial class MainWindow : Window
                     Content = destination.Title,
                     Tag = destination.Key,
                     Icon = new FontIcon { Glyph = destination.Glyph },
+                    CornerRadius = new CornerRadius(20),
                 };
                 AutomationProperties.SetAutomationId(item, "Nav_" + destination.Key);
                 Nav.MenuItems.Add(item);

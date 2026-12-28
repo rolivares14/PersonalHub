@@ -17,6 +17,7 @@ public sealed partial class JournalPage : Page, IRecordPage
     public JournalPage()
     {
         InitializeComponent();
+        HeaderFlow.Attach(Header);
         NothingYet.Show(NavigationCatalog.Find(NavigationCatalog.JournalKey)!);
     }
 

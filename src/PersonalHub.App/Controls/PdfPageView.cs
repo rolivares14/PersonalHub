@@ -113,6 +113,7 @@ public sealed partial class PdfPageView : Grid
         ClearSelection();
         _start = e.GetCurrentPoint(this).Position;
         CapturePointer(e.Pointer);
+        _page.Owner.Focus(FocusState.Pointer);
         e.Handled = true;
         _ = _page.Owner.WordsAsync(_page.Number);
     }

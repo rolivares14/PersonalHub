@@ -26,6 +26,11 @@ public static class Display
 
     public static string DayNumber(DateOnly date) => date.Day.ToString();
 
+    public static string ShortWeekday(DateOnly date) => date.ToString("ddd");
+
+    /// <summary>An unseen dot still takes its place, so the days line up.</summary>
+    public static double DotOpacity(int count) => count > 0 ? 1 : 0;
+
     public static string DayAndMonth(DateOnly date) => date.ToString("MMM d");
 
     public static string LongDate(DateOnly? date) => date?.ToString("MMM d, yyyy") ?? "Not set";
@@ -81,6 +86,13 @@ public static class Display
     public static Visibility VisibleIfNone(int count) => VisibleIf(count == 0);
 
     public static Visibility VisibleIfNot(bool condition) => VisibleIf(!condition);
+
+    public static string MilestoneDetail(double percent, DateOnly? due) => $"{Percent(percent)} \u00B7 {(due is null ? "no date" : $"due {LongDate(due)}")}";
+
+    public static string EditName(string name) => $"Edit {name}";
+
+    /// <summary>Sets folders in under the one they are inside. Very deep ones stop moving, so their names still fit.</summary>
+    public static Thickness Indent(int depth) => new(Math.Min(depth, 5) * 14, 0, 0, 0);
 
     public static string Percent(double value) => $"{value:0}%";
 

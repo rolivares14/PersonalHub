@@ -13,6 +13,7 @@ public sealed partial class ReportsPage : Page, IPlacePage
     public ReportsPage()
     {
         InitializeComponent();
+        HeaderFlow.Attach(Header);
         _ = new CardFlow(
             Cards,
             wide: [3, 3, 3, 3, 6, 6, 6, 6],

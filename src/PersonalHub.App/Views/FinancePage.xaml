@@ -23,12 +23,12 @@
         </DataTemplate>
     </Page.Resources>
 
-    <ScrollViewer Padding="28,20,28,28">
-        <StackPanel Spacing="16">
-            <Grid ColumnSpacing="16">
+    <ScrollViewer>
+        <StackPanel Padding="28,12,36,36" Spacing="16">
+            <Grid x:Name="Header" ColumnSpacing="16" RowSpacing="12">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                <StackPanel Spacing="4">
-                    <TextBlock AutomationProperties.AutomationId="PageTitle" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource TitleTextBlockStyle}" Text="Finance Manager" />
+                <StackPanel>
+                    <TextBlock AutomationProperties.AutomationId="PageTitle" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource HubPageTitleStyle}" Text="Finance Manager" />
                     <TextBlock Style="{StaticResource HubSecondaryTextStyle}" Text="Accounts, budgets, bills, pay, savings, debt, and investments." />
                 </StackPanel>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
@@ -76,13 +76,13 @@
                 <!-- One child per tab, in the same order as the tabs. -->
                 <Grid x:Name="Panels">
                 <Grid x:Name="Overview" ColumnSpacing="16" RowSpacing="16">
-                    <controls:StatTile x:Name="NetWorthTile" Glyph="&#xE81E;" Label="Net worth" Opened="OnTileOpened" Target="Reports" />
+                    <controls:StatTile x:Name="NetWorthTile" Glyph="&#xE9D9;" Label="Net worth" Opened="OnTileOpened" Target="Reports" />
                     <controls:StatTile x:Name="AssetsTile" Glyph="&#xE825;" Label="Total assets" Opened="OnTileOpened" Target="Accounts" />
                     <controls:StatTile x:Name="LiabilitiesTile" Glyph="&#xE8C7;" Label="Total liabilities" Opened="OnTileOpened" Target="Debt" />
                     <controls:StatTile x:Name="FlowTile" Glyph="&#xE9D2;" Label="Cash flow" Opened="OnTileOpened" Target="Transactions" />
                     <controls:HubCard x:Name="SpendingCard" Title="Spending" MinHeight="320" EmptyText="Nothing spent in this period.">
                         <StackPanel Spacing="16">
-                            <TextBlock x:Name="SpendingTotal" Style="{StaticResource TitleTextBlockStyle}" />
+                            <TextBlock x:Name="SpendingTotal" Style="{StaticResource HubFigureStyle}" />
                             <controls:DonutChart x:Name="CategoryChart" />
                         </StackPanel>
                     </controls:HubCard>
@@ -109,7 +109,7 @@
                     <controls:HubCard x:Name="InvestedCard" Title="Investments" Detail="Last 30 days" MinHeight="240" EmptyText="No investments yet.">
                         <Grid RowSpacing="8">
                             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                            <TextBlock x:Name="InvestedTotal" Style="{StaticResource SubtitleTextBlockStyle}" />
+                            <TextBlock x:Name="InvestedTotal" Style="{StaticResource HubHeadingStyle}" />
                             <controls:AreaChart x:Name="InvestedChart" Grid.Row="1" MinHeight="120" />
                         </Grid>
                     </controls:HubCard>

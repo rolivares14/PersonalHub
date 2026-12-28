@@ -11,7 +11,7 @@
         <Grid Width="180" Height="180" VerticalAlignment="Center">
             <Canvas x:Name="Slices" />
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
-                <TextBlock x:Name="CenterAmount" HorizontalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                <TextBlock x:Name="CenterAmount" HorizontalAlignment="Center" Style="{StaticResource HubHeadingStyle}" />
                 <TextBlock
                     x:Name="CenterLabel"
                     HorizontalAlignment="Center"

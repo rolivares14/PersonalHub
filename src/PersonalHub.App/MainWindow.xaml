@@ -18,6 +18,10 @@
             <KeyboardAccelerator Key="Left" Modifiers="Menu" Invoked="OnBackShortcut" />
         </Grid.KeyboardAccelerators>
 
+        <!-- Soft light behind the glass panels. -->
+        <Border Grid.RowSpan="2" Background="{ThemeResource HubWarmGlowBrush}" IsHitTestVisible="False" />
+        <Border Grid.RowSpan="2" Background="{ThemeResource HubCoolGlowBrush}" IsHitTestVisible="False" />
+
         <TitleBar
             x:Name="AppTitleBar"
             Title="PersonalHub"
@@ -95,29 +99,9 @@
             IsPaneToggleButtonVisible="False"
             IsSettingsVisible="False"
             OpenPaneLength="232"
+            PaneDisplayMode="LeftCompact"
             SelectionChanged="OnNavSelectionChanged">
-            <Frame x:Name="ContentFrame" IsNavigationStackEnabled="False">
-                <Frame.Resources>
-                    <!-- Rows and calendar days look the same with the mouse over them. Menus and drop-downs still highlight. -->
-                    <ResourceDictionary>
-                        <ResourceDictionary.ThemeDictionaries>
-                            <ResourceDictionary x:Key="Default">
-                                <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="Transparent" />
-                                <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="{ThemeResource SubtleFillColorSecondary}" />
-                                <SolidColorBrush x:Key="GridViewItemBackgroundPointerOver" Color="Transparent" />
-                                <SolidColorBrush x:Key="GridViewItemPointerOverBorderBrush" Color="Transparent" />
-                            </ResourceDictionary>
-                            <ResourceDictionary x:Key="Light">
-                                <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="Transparent" />
-                                <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="{ThemeResource SubtleFillColorSecondary}" />
-                                <SolidColorBrush x:Key="GridViewItemBackgroundPointerOver" Color="Transparent" />
-                                <SolidColorBrush x:Key="GridViewItemPointerOverBorderBrush" Color="Transparent" />
-                            </ResourceDictionary>
-                            <ResourceDictionary x:Key="HighContrast" />
-                        </ResourceDictionary.ThemeDictionaries>
-                    </ResourceDictionary>
-                </Frame.Resources>
-            </Frame>
+            <Frame x:Name="ContentFrame" IsNavigationStackEnabled="False" />
         </NavigationView>
     </Grid>
 </Window>

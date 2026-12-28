@@ -12,12 +12,12 @@
         <Line x:Name="TopLine" Stroke="{ThemeResource HubBorderBrush}" StrokeThickness="1" />
         <Line x:Name="MiddleLine" Stroke="{ThemeResource HubBorderBrush}" StrokeThickness="1" />
         <Line x:Name="BaseLine" Stroke="{ThemeResource HubBorderBrush}" StrokeThickness="1" />
-        <Polygon x:Name="Area" Fill="{ThemeResource HubCopperSoftBrush}" />
+        <Polygon x:Name="Area" Fill="{ThemeResource HubAreaBrush}" />
         <Polyline
             x:Name="Curve"
             Stroke="{ThemeResource HubCopperBrush}"
             StrokeLineJoin="Round"
-            StrokeThickness="2" />
+            StrokeThickness="2.5" />
         <TextBlock x:Name="TopLabel" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" />
         <TextBlock x:Name="MiddleLabel" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" />
         <TextBlock x:Name="BaseLabel" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" />
@@ -35,10 +35,10 @@
             <Border
                 x:Name="Tip"
                 Padding="8,4"
-                Background="{ThemeResource HubWindowBrush}"
+                Background="{ThemeResource HubCardBrush}"
                 BorderBrush="{ThemeResource HubBorderBrush}"
                 BorderThickness="1"
-                CornerRadius="4">
+                CornerRadius="10">
                 <TextBlock x:Name="TipText" Style="{StaticResource CaptionTextBlockStyle}" />
             </Border>
         </Canvas>

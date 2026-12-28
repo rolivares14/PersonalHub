@@ -4,12 +4,12 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:PersonalHub.App.Controls">
-    <ScrollViewer Padding="28,20,28,28">
-        <StackPanel Spacing="16">
-            <Grid ColumnSpacing="16">
+    <ScrollViewer>
+        <StackPanel Padding="28,12,36,36" Spacing="16">
+            <Grid x:Name="Header" ColumnSpacing="16" RowSpacing="12">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                <StackPanel Spacing="4">
-                    <TextBlock AutomationProperties.AutomationId="PageTitle" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource TitleTextBlockStyle}" Text="Journal" />
+                <StackPanel>
+                    <TextBlock AutomationProperties.AutomationId="PageTitle" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource HubPageTitleStyle}" Text="Journal" />
                     <TextBlock Style="{StaticResource HubSecondaryTextStyle}" Text="Your personal journal." />
                 </StackPanel>
                 <Button Grid.Column="1" VerticalAlignment="Center" Click="OnNewEntry" Content="New entry" Style="{StaticResource AccentButtonStyle}" />

@@ -16,4 +16,8 @@
     <ProjectReference Include="..\PersonalHub.Core\PersonalHub.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="PersonalHub.Tests.Unit" />
+  </ItemGroup>
+
 </Project>

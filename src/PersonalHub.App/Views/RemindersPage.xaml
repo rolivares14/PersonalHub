@@ -10,12 +10,12 @@
         <CollectionViewSource x:Name="GroupSource" IsSourceGrouped="True" />
     </Page.Resources>
 
-    <ScrollViewer Padding="28,20,28,28">
-        <StackPanel Spacing="16">
-            <Grid ColumnSpacing="16">
+    <ScrollViewer>
+        <StackPanel Padding="28,12,36,36" Spacing="16">
+            <Grid x:Name="Header" ColumnSpacing="16" RowSpacing="12">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                <StackPanel Spacing="4">
-                    <TextBlock AutomationProperties.AutomationId="PageTitle" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource TitleTextBlockStyle}" Text="Reminders" />
+                <StackPanel>
+                    <TextBlock AutomationProperties.AutomationId="PageTitle" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource HubPageTitleStyle}" Text="Reminders" />
                     <TextBlock Style="{StaticResource HubSecondaryTextStyle}" Text="Things you asked to be reminded about." />
                 </StackPanel>
                 <Button Grid.Column="1" VerticalAlignment="Center" Click="OnNewReminder" Content="New reminder" Style="{StaticResource AccentButtonStyle}" />
@@ -42,7 +42,7 @@
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
                                 <DataTemplate x:DataType="core:ReminderGroup">
-                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Name}" />
+                                    <TextBlock Style="{StaticResource HubSectionStyle}" Text="{x:Bind Name}" />
                                 </DataTemplate>
                             </GroupStyle.HeaderTemplate>
                         </GroupStyle>

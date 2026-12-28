@@ -2,7 +2,6 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Windows.AppLifecycle;
-using PersonalHub.Core.Navigation;
 using PersonalHub.Core.Settings;
 using PersonalHub.Data;
 using Windows.ApplicationModel.Activation;
@@ -13,14 +12,14 @@ public partial class App : Application
 {
     private readonly DataFolder _folder;
     private readonly ReminderNotifier _notifier;
-    private readonly bool _opensReminders;
+    private readonly string? _firstPage;
     private Window? _window;
 
-    public App(DataFolder folder, ReminderNotifier notifier, bool opensReminders)
+    public App(DataFolder folder, ReminderNotifier notifier, string? firstPage)
     {
         _folder = folder;
         _notifier = notifier;
-        _opensReminders = opensReminders;
+        _firstPage = firstPage;
         InitializeComponent();
     }
 
@@ -29,8 +28,9 @@ public partial class App : Application
         var folder = _folder.Path;
         try
         {
-            var main = new MainWindow(new JsonSettingsStore(Path.Combine(folder, "settings.json")), HubStore.OpenFolder(folder), _notifier);
-            if (_opensReminders) main.Navigate(NavigationCatalog.RemindersKey);
+            var records = HubStore.OpenFolder(folder);
+            var main = new MainWindow(new JsonSettingsStore(Path.Combine(folder, "settings.json")), records, _notifier, new PhoneListener(folder, records));
+            if (_firstPage is not null) main.Navigate(_firstPage);
             _window = main;
         }
         catch (Exception ex) when (MainWindow.IsStorageProblem(ex))
@@ -54,13 +54,13 @@ public partial class App : Application
 
         _window.Activate();
         SetForegroundWindow(WinRT.Interop.WindowNative.GetWindowHandle(_window));
-        var isLink = e.Data switch
+        var page = e.Data switch
         {
-            IProtocolActivatedEventArgs protocol => _notifier.IsLink(protocol.Uri.OriginalString),
-            ILaunchActivatedEventArgs launch => launch.Arguments.Split('"', ' ').Any(_notifier.IsLink),
-            _ => false,
+            IProtocolActivatedEventArgs protocol => _notifier.PageOf(protocol.Uri.OriginalString),
+            ILaunchActivatedEventArgs launch => launch.Arguments.Split('"', ' ').Select(_notifier.PageOf).FirstOrDefault(p => p is not null),
+            _ => null,
         };
-        if (isLink && _window is MainWindow main) main.ShowReminders();
+        if (page is not null && _window is MainWindow main) main.ShowFromNotification(page);
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]

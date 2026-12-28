@@ -380,6 +380,60 @@ namespace PersonalHub.Data.Migrations
                     b.ToTable("Transactions", (string)null);
                 });
 
+            modelBuilder.Entity("PersonalHub.Core.Fitness.FitnessDay", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("Steps")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal?>("Weight")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Workout")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Date")
+                        .IsUnique();
+
+                    b.ToTable("FitnessDays", (string)null);
+                });
+
+            modelBuilder.Entity("PersonalHub.Core.Fitness.FitnessPlan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("GoalWeight")
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeOnly?>("LogReminder")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("StepGoal")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeOnly?>("WorkoutReminder")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("WorkoutsPerWeek")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("FitnessPlan", (string)null);
+                });
+
             modelBuilder.Entity("PersonalHub.Core.Projects.JournalEntry", b =>
                 {
                     b.Property<Guid>("Id")
@@ -411,7 +465,7 @@ namespace PersonalHub.Data.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("TEXT");
 
-                    b.Property<DateOnly>("Due")
+                    b.Property<DateOnly?>("Due")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
@@ -679,7 +733,12 @@ namespace PersonalHub.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("ParentId");
 
                     b.ToTable("Folders", (string)null);
                 });
@@ -878,6 +937,14 @@ namespace PersonalHub.Data.Migrations
                     b.HasOne("PersonalHub.Core.Vault.VaultFolder", null)
                         .WithMany()
                         .HasForeignKey("FolderId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("PersonalHub.Core.Vault.VaultFolder", b =>
+                {
+                    b.HasOne("PersonalHub.Core.Vault.VaultFolder", null)
+                        .WithMany()
+                        .HasForeignKey("ParentId")
                         .OnDelete(DeleteBehavior.SetNull);
                 });
 #pragma warning restore 612, 618

@@ -5,7 +5,11 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:app="using:PersonalHub.App"
     xmlns:controls="using:PersonalHub.App.Controls"
-    xmlns:core="using:PersonalHub.Core.Vault">
+    xmlns:core="using:PersonalHub.Core.Vault"
+    IsTabStop="True"
+    PreviewKeyDown="OnKeyDown"
+    PointerWheelChanged="OnWheel"
+    UseSystemFocusVisuals="False">
     <UserControl.Resources>
         <Style x:Key="ToolStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
             <Setter Property="Width" Value="40" />
@@ -22,7 +26,7 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid x:Name="Layout" Margin="0,8,0,0" ColumnSpacing="16" RowSpacing="16" SizeChanged="OnLayoutSizeChanged">
+    <Grid x:Name="Layout" Background="Transparent" Margin="0,8,0,0" ColumnSpacing="16" RowSpacing="16" SizeChanged="OnLayoutSizeChanged">
         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="280" /></Grid.ColumnDefinitions>
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
 
@@ -31,6 +35,8 @@
                 <Grid ColumnSpacing="4">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <StackPanel x:Name="PageTools" Orientation="Horizontal" Spacing="4" Visibility="Collapsed">
+                        <Button x:Name="BackButton" AutomationProperties.Name="Previous page" Click="OnPreviousPage" IsEnabled="False" Style="{StaticResource ToolStyle}" ToolTipService.ToolTip="Previous page"><FontIcon FontSize="16" Glyph="&#xE70E;" /></Button>
+                        <Button x:Name="NextButton" AutomationProperties.Name="Next page" Click="OnNextPage" IsEnabled="False" Style="{StaticResource ToolStyle}" ToolTipService.ToolTip="Next page"><FontIcon FontSize="16" Glyph="&#xE70D;" /></Button>
                         <TextBlock VerticalAlignment="Center" Text="Page" />
                         <TextBox x:Name="PageBox" Width="56" Margin="4,0" AutomationProperties.Name="Page number" KeyDown="OnPageKey" LostFocus="OnPageLeft" />
                         <TextBlock x:Name="PageCount" VerticalAlignment="Center" Style="{StaticResource HubSecondaryTextStyle}" />
@@ -51,6 +57,11 @@
                         ScrollViewer.HorizontalScrollMode="Auto"
                         SelectionMode="None"
                         SizeChanged="OnPageListSizeChanged">
+                        <ListView.Resources>
+                            <!-- Pages are for reading, not clicking. -->
+                            <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="Transparent" />
+                            <SolidColorBrush x:Key="ListViewItemBackgroundPressed" Color="Transparent" />
+                        </ListView.Resources>
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="controls:PdfPageItem">
                                 <controls:PdfPageView Page="{x:Bind}" />
@@ -65,7 +76,7 @@
 
         <Border x:Name="SideCard" Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource HubCardStyle}">
             <StackPanel Spacing="12">
-                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Highlights and notes" />
+                <TextBlock Style="{StaticResource HubSectionStyle}" Text="Highlights and notes" />
                 <Button x:Name="AddNoteButton" HorizontalAlignment="Stretch" Click="OnAddPageNote" Content="Add a page note" IsEnabled="False" />
                 <ListView x:Name="MarkList" AutomationProperties.Name="Highlights and notes" ItemClick="OnMarkClicked" Style="{StaticResource RowListStyle}">
                     <ListView.ItemTemplate>

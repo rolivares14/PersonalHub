@@ -56,6 +56,20 @@ public class VaultTests
         Assert.Equal("Documents", Assert.Single(VaultSnapshot.Empty.Library(Today)).Name);
     }
 
+    [Fact]
+    public void Subfolders_follow_their_folder_and_count_towards_it()
+    {
+        var inner = new VaultFolder(Guid.CreateVersion7(), "Attic") { ParentId = Home.Id };
+        var deepest = new VaultFolder(Guid.CreateVersion7(), "Box") { ParentId = inner.Id };
+        var data = Small with { Folders = [deepest, inner, Home, Bare], Documents = [.. Small.Documents, Doc("Boxed", deepest, 1, "")] };
+
+        Assert.Equal([("Bare", 0), ("Home", 0), ("Home / Attic", 1), ("Home / Attic / Box", 2)], data.FolderTree().Select(f => (f.Path, f.Depth)));
+        Assert.Equal([("Bare", 0), ("Home", 3), ("Attic", 1), ("Box", 1)], data.Library(Today)[1].Select(e => (e.Title, e.Count)));
+        Assert.Equal("Home / Attic / Box", data.FolderName(deepest.Id));
+        Assert.Equal(["Boxed"], data.Find(new(LibraryView.Folder, FolderId: inner.Id), "", Today).Select(d => d.Title));
+        Assert.True(data.FoldersWithin(Home.Id).SetEquals([Home.Id, inner.Id, deepest.Id]));
+    }
+
     [Theory]
     [InlineData(500, "500 bytes")]
     [InlineData(65_536, "64 KB")]

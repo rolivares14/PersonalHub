@@ -2,10 +2,12 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using PersonalHub.Core.Dashboard;
 using PersonalHub.Core.Finance;
 using Windows.Foundation;
+using Windows.UI;
 
 namespace PersonalHub.App.Controls;
 
@@ -76,14 +78,21 @@ public sealed partial class CashFlowChart : UserControl
             {
                 Width = barWidth,
                 Height = Math.Max(1, bottom - Y((double)amount)),
-                CornerRadius = new CornerRadius(4, 4, 0, 0),
-                Background = ThemeBrush.Get(this, brush),
+                CornerRadius = new CornerRadius(Math.Min(barWidth, 12) / 2),
+                Background = Fade(((SolidColorBrush)ThemeBrush.Get(this, brush)).Color),
             };
             Canvas.SetLeft(bar, left);
             Canvas.SetTop(bar, bottom - bar.Height);
             Plot.Children.Add(bar);
         }
     }
+
+    /// <summary>Full color at the top of the bar, dimmer toward its foot.</summary>
+    private static LinearGradientBrush Fade(Color color) => new()
+    {
+        EndPoint = new Point(0, 1),
+        GradientStops = { new() { Color = color }, new() { Color = Color.FromArgb(0x59, color.R, color.G, color.B), Offset = 1 } },
+    };
 
     private TextBlock AddLabel(string text, double left, double top)
     {

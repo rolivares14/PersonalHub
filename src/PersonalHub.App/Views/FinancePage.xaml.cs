@@ -18,6 +18,7 @@ public sealed partial class FinancePage : Page, IRecordPage, IPlacePage
     public FinancePage()
     {
         InitializeComponent();
+        HeaderFlow.Attach(Header);
         NothingYet.Show(NavigationCatalog.Find(NavigationCatalog.FinanceKey)!);
         ShowTab();
         _ = new CardFlow(

@@ -1,13 +1,17 @@
+using System.Globalization;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using PersonalHub.App.Controls;
+using PersonalHub.Core.Calendar;
 using PersonalHub.Core.Dashboard;
+using PersonalHub.Core.Navigation;
 using PersonalHub.Core.Projects;
 
 namespace PersonalHub.App.Views;
 
-public sealed partial class DashboardPage : Page
+public sealed partial class DashboardPage : Page, IRefreshPage
 {
     private MainWindow? _shell;
 
@@ -16,9 +20,9 @@ public sealed partial class DashboardPage : Page
         InitializeComponent();
         _ = new CardFlow(
             Cards,
-            wide: [3, 3, 3, 3, 6, 6, 5, 4, 3],
-            medium: [6, 6, 6, 6, 12, 12, 12, 6, 6],
-            narrow: [12, 12, 12, 12, 12, 12, 12, 12, 12]);
+            wide: [3, 3, 3, 3, 5, 3, 4, 5, 4, 3],
+            medium: [6, 6, 6, 6, 12, 5, 7, 12, 7, 5],
+            narrow: [6, 6, 6, 6, 12, 12, 12, 12, 12, 12]);
     }
 
     public FocusList WeekFocus { get; private set; } = new([]);
@@ -31,15 +35,20 @@ public sealed partial class DashboardPage : Page
         Refresh();
     }
 
-    private void Refresh()
+    public void Refresh()
     {
         var now = DateTime.Now;
         var today = DateOnly.FromDateTime(now);
 
         GreetingText.Text = Greeting.For(TimeOnly.FromDateTime(now));
         DateText.Text = now.ToString("dddd, MMMM d, yyyy");
-        var data = _shell!.Data.Dashboard(today);
-        Show(data);
+        var store = _shell!.Data;
+        Show(store.Dashboard(today));
+        ShowSteps();
+
+        var month = new CalendarMonth(today, today, CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek, store.Projects(), store.Finance(), store.Reminders());
+        WeekDays.ItemsSource = month.Days.Chunk(7).First(w => w.Any(d => d.IsToday));
+        WeekText.Text = Display.Month(today);
     }
 
     private void Show(DashboardSnapshot data)
@@ -54,7 +63,7 @@ public sealed partial class DashboardPage : Page
         FocusCard.IsEmpty = data.Focus.Count == 0;
 
         ComingUpList.ItemsSource = data.ComingUp;
-        ComingUpCard.IsEmpty = data.ComingUp.Count == 0;
+        NothingComing.Visibility = Display.VisibleIf(data.ComingUp.Count == 0);
 
         SpendingCard.IsEmpty = data.Spending.Count == 0;
         SpendingCard.Detail = SpendingCard.IsEmpty ? "" : "Last 30 days, running total";
@@ -76,6 +85,7 @@ public sealed partial class DashboardPage : Page
         {
             SavingsName.Text = goal.Name;
             SavingsRing.Value = goal.Percent;
+            AutomationProperties.SetName(SavingsRing, $"Saved {goal.Percent:0}%");
             SavingsPercent.Text = $"{goal.Percent:0}%";
             SavingsAmount.Text = $"{goal.Saved:C0} of {goal.Target:C0}";
         }
@@ -93,6 +103,22 @@ public sealed partial class DashboardPage : Page
         _shell.Try(() => _shell.Data.Save(task with { Status = item.IsDone ? ProjectTaskStatus.Done : ProjectTaskStatus.ToDo }));
         TasksTile.Value = _shell.Data.Projects().OpenTasks.ToString("N0");
     }
+
+    private void ShowSteps()
+    {
+        var (fitness, today) = (_shell!.Data.Fitness(), DateOnly.FromDateTime(DateTime.Now));
+        StepsRing.Value = fitness.StepPercent(today);
+        AutomationProperties.SetName(StepsRing, $"{StepsRing.Value:0}% of today's step goal");
+        StepsText.Text = fitness.StepsOn(today).ToString("N0");
+        StepsGoal.Text = $"of {fitness.Plan.StepGoal:N0}";
+    }
+
+    private async void OnLogSteps(object sender, RoutedEventArgs e)
+    {
+        if (await FitnessForms.EditDayAsync(_shell!, DateOnly.FromDateTime(DateTime.Now))) ShowSteps();
+    }
+
+    private void OnOpenFitness(object sender, RoutedEventArgs e) => _shell?.Navigate(NavigationCatalog.FitnessKey);
 
     private void OnSampleChanged(object? sender, EventArgs e) => Refresh();
 

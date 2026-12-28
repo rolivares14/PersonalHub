@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Security;
 using Microsoft.Win32;
+using PersonalHub.Core.Navigation;
 using PersonalHub.Core.Reminders;
 using PersonalHub.Data;
 using Windows.Data.Xml.Dom;
@@ -37,24 +38,27 @@ public sealed class ReminderNotifier(DataFolder folder)
         Register();
 
         using var store = HubStore.OpenFolder(folder.Path);
-        var reminders = store.Reminders();
         var now = DateTime.Now;
-        var due = ReminderPings.Between(reminders, LastCheck(now), now);
-        if (due.Count > 0)
+        var last = LastCheck(now);
+        var due = ReminderPings.Between(store.Reminders(), last, now);
+        var fitness = ReminderPings.Between(FitnessReminders(store, now), last, now);
+        if (due.Count + fitness.Count > 0)
         {
-            Show(due);
+            Show(due, NavigationCatalog.RemindersKey);
+            Show(fitness, NavigationCatalog.FitnessKey);
             // Windows takes the notification from this process, so it must not end at once.
             Thread.Sleep(TimeSpan.FromSeconds(2));
         }
 
         SaveCheck(now);
-        Plan(reminders);
+        Plan(store);
     }
 
-    /// <summary>Tells Windows when to check next. Call it after reminders change.</summary>
-    public void Plan(IReadOnlyList<Reminder> reminders)
+    /// <summary>Tells Windows when to check next. Call it after reminders or fitness records change.</summary>
+    public void Plan(HubStore store)
     {
         var now = DateTime.Now;
+        var reminders = store.Reminders().Concat(FitnessReminders(store, now));
         if (!File.Exists(_lastCheck)) SaveCheck(now);
 
         var times = ReminderPings.Upcoming(reminders, now, TimesAhead);
@@ -104,24 +108,31 @@ public sealed class ReminderNotifier(DataFolder folder)
         }
     }
 
-    public bool IsLink(string argument) => argument.StartsWith($"{LinkScheme}:", StringComparison.OrdinalIgnoreCase);
+    /// <summary>The page that a clicked notification asks for, or null when the argument did not come from one.</summary>
+    public string? PageOf(string argument) =>
+        !argument.StartsWith($"{LinkScheme}:", StringComparison.OrdinalIgnoreCase) ? null
+        : NavigationCatalog.Find(argument[(LinkScheme.Length + 1)..].Trim('/', '"'))?.Key ?? NavigationCatalog.RemindersKey;
 
-    private void Show(IReadOnlyList<Reminder> due)
+    /// <summary>Starts at today, so one that was missed on an earlier day does not show up late.</summary>
+    private static IReadOnlyList<Reminder> FitnessReminders(HubStore store, DateTime now) =>
+        store.Fitness().Reminders(DateOnly.FromDateTime(now), CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek);
+
+    private void Show(IReadOnlyList<Reminder> due, string page)
     {
         var notifier = ToastNotificationManager.CreateToastNotifier(_name);
         if (due.Count > ShownOneByOne)
         {
-            notifier.Show(Toast($"{due.Count} reminders are due", string.Join(", ", due.Select(r => r.Title))));
+            notifier.Show(Toast($"{due.Count} reminders are due", string.Join(", ", due.Select(r => r.Title)), page));
             return;
         }
 
-        foreach (var reminder in due) notifier.Show(Toast(reminder.Title, reminder.Note));
+        foreach (var reminder in due) notifier.Show(Toast(reminder.Title, reminder.Note, page));
     }
 
-    private ToastNotification Toast(string title, string detail)
+    private ToastNotification Toast(string title, string detail, string page)
     {
         var xml = new XmlDocument();
-        xml.LoadXml($"<toast activationType=\"protocol\" launch=\"{LinkScheme}:reminders\"><visual><binding template=\"ToastGeneric\"><text/><text/></binding></visual></toast>");
+        xml.LoadXml($"<toast activationType=\"protocol\" launch=\"{LinkScheme}:{page}\"><visual><binding template=\"ToastGeneric\"><text/><text/></binding></visual></toast>");
         var lines = xml.GetElementsByTagName("text");
         lines[0].InnerText = Clean(title);
         lines[1].InnerText = Clean(detail.Length > 0 ? detail : "Reminder");

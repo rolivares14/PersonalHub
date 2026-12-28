@@ -1,6 +1,13 @@
 namespace PersonalHub.Core.Vault;
 
-public sealed record VaultFolder(Guid Id, string Name) : IRecord;
+/// <summary>ParentId is the folder this one is inside, or null at the top level.</summary>
+public sealed record VaultFolder(Guid Id, string Name) : IRecord
+{
+    public Guid? ParentId { get; init; }
+}
+
+/// <summary>A folder with its place in the tree. Path names every folder above it too, such as "Work / Meetings".</summary>
+public sealed record FolderPlace(VaultFolder Folder, int Depth, string Path);
 
 /// <summary>FolderId is null while a document is in the inbox. Text is the plain wording, used for search.</summary>
 public sealed record VaultDocument(Guid Id, string Title) : IRecord
@@ -68,7 +75,13 @@ public sealed record LibraryFilter(LibraryView View, Guid? FolderId = null, stri
 
 public sealed record LibraryEntry(string Title, string Glyph, int Count, LibraryFilter Filter)
 {
-    public override string ToString() => Title;
+    /// <summary>How many folders this one is inside.</summary>
+    public int Depth { get; init; }
+
+    /// <summary>The title, or a folder's full path.</summary>
+    public string Path { get; init; } = Title;
+
+    public override string ToString() => Path;
 }
 
 public sealed class LibraryGroup(string name, IEnumerable<LibraryEntry> entries) : List<LibraryEntry>(entries)
@@ -86,7 +99,29 @@ public sealed record VaultSnapshot
     public IReadOnlyList<VaultDocument> Documents { get; init; } = [];
     public IReadOnlyList<VaultFolder> Folders { get; init; } = [];
 
-    public string FolderName(Guid? id) => Folders.FirstOrDefault(f => f.Id == id)?.Name ?? "Inbox";
+    /// <summary>The folder's full path, or "Inbox" without one.</summary>
+    public string FolderName(Guid? id)
+    {
+        if (Folders.FirstOrDefault(f => f.Id == id) is not { } folder) return "Inbox";
+        return folder.ParentId is null ? folder.Name : $"{FolderName(folder.ParentId)} / {folder.Name}";
+    }
+
+    /// <summary>Every folder by name, each followed by the folders inside it.</summary>
+    public IReadOnlyList<FolderPlace> FolderTree()
+    {
+        var inside = Folders.OrderBy(f => f.Name, StringComparer.CurrentCultureIgnoreCase).ToLookup(f => f.ParentId);
+        IEnumerable<FolderPlace> Under(Guid? parent, int depth, string path) => inside[parent].SelectMany(f =>
+            Under(f.Id, depth + 1, $"{path}{f.Name} / ").Prepend(new FolderPlace(f, depth, path + f.Name)));
+        return Under(null, 0, "").ToList();
+    }
+
+    /// <summary>The folder and everything inside it, however deep.</summary>
+    public IReadOnlySet<Guid> FoldersWithin(Guid id)
+    {
+        var inside = Folders.ToLookup(f => f.ParentId, f => f.Id);
+        IEnumerable<Guid> Within(Guid folder) => inside[folder].SelectMany(Within).Prepend(folder);
+        return Within(id).ToHashSet();
+    }
 
     /// <summary>The library list: fixed views first, then folders and tags by name.</summary>
     public IReadOnlyList<LibraryGroup> Library(DateOnly today)
@@ -104,8 +139,8 @@ public sealed record VaultSnapshot
                 Entry("Recent", "\uE823", new(LibraryView.Recent)),
                 Entry("Inbox", "\uE896", new(LibraryView.Inbox)),
             ]),
-            new("Folders", Folders.OrderBy(f => f.Name, byName)
-                .Select(f => Entry(f.Name, "\uE8B7", new(LibraryView.Folder, FolderId: f.Id)))),
+            new("Folders", FolderTree()
+                .Select(f => Entry(f.Folder.Name, "\uE8B7", new(LibraryView.Folder, FolderId: f.Folder.Id)) with { Depth = f.Depth, Path = f.Path })),
             new("Tags", Documents.SelectMany(d => d.Tags).Distinct(byName).Order(byName)
                 .Select(t => Entry(t, "\uE8EC", new(LibraryView.Tag, Tag: t)))),
         ];
@@ -118,19 +153,20 @@ public sealed record VaultSnapshot
         var query = text?.Trim() ?? "";
         bool Matches(string value) => value.Contains(query, StringComparison.CurrentCultureIgnoreCase);
         var inFiles = query.Length == 0 ? [] : (files ?? []).Where(f => f.Matches(query)).Select(f => f.File.DocumentId).ToHashSet();
+        var folders = filter.FolderId is { } folder ? FoldersWithin(folder) : new HashSet<Guid>();
         return Documents
-            .Where(d => IsIn(d, filter, today))
+            .Where(d => IsIn(d, filter, folders, today))
             .Where(d => Matches(d.Title) || d.Tags.Any(Matches) || Matches(d.Text) || inFiles.Contains(d.Id))
             .OrderByDescending(d => d.Edited)
             .ToList();
     }
 
-    private static bool IsIn(VaultDocument d, LibraryFilter filter, DateOnly today) => filter.View switch
+    private static bool IsIn(VaultDocument d, LibraryFilter filter, IReadOnlySet<Guid> folders, DateOnly today) => filter.View switch
     {
         LibraryView.Favorites => d.IsFavorite,
         LibraryView.Recent => DateOnly.FromDateTime(d.Edited) > today.AddDays(-RecentDays),
         LibraryView.Inbox => d.FolderId is null,
-        LibraryView.Folder => d.FolderId == filter.FolderId,
+        LibraryView.Folder => d.FolderId is { } id && folders.Contains(id),
         LibraryView.Tag => d.Tags.Contains(filter.Tag!, StringComparer.CurrentCultureIgnoreCase),
         _ => true,
     };

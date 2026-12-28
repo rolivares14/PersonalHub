@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="PersonalHub.App.Views.FitnessPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:app="using:PersonalHub.App"
+    xmlns:controls="using:PersonalHub.App.Controls"
+    xmlns:views="using:PersonalHub.App.Views">
+    <ScrollViewer>
+        <StackPanel Padding="28,12,36,36" Spacing="16">
+            <Grid x:Name="Header" ColumnSpacing="16" RowSpacing="12">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock AutomationProperties.AutomationId="PageTitle" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource HubPageTitleStyle}" Text="Fitness" />
+                    <TextBlock Style="{StaticResource HubSecondaryTextStyle}" Text="Steps, workouts, and weight against your targets." />
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
+                    <Button Click="OnEditPlan" Content="Targets and reminders" />
+                    <Button Click="OnLogAnotherDay" Content="Log another day" />
+                    <Button Click="OnLogToday" Content="Log today" Style="{StaticResource AccentButtonStyle}" />
+                </StackPanel>
+            </Grid>
+            <controls:SampleDataNotice x:Name="SampleNotice" Changed="OnSampleChanged" />
+            <InfoBar x:Name="NotificationBar" IsClosable="False" Severity="Warning" />
+
+            <Grid x:Name="Cards" ColumnSpacing="16" RowSpacing="16">
+                <controls:HubCard x:Name="StepsCard" Title="Steps today" MinHeight="300">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+                        <Grid HorizontalAlignment="Center">
+                            <controls:RingGauge x:Name="StepsRing" Diameter="200" />
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock x:Name="StepsText" HorizontalAlignment="Center" Style="{StaticResource HubFigureStyle}" />
+                                <TextBlock x:Name="StepsGoal" HorizontalAlignment="Center" Style="{StaticResource HubSecondaryTextStyle}" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock x:Name="StepsLeft" HorizontalAlignment="Center" Style="{StaticResource HubSecondaryTextStyle}" />
+                    </StackPanel>
+                </controls:HubCard>
+
+                <controls:HubCard Title="Workouts this week" MinHeight="300">
+                    <StackPanel VerticalAlignment="Center" Spacing="16">
+                        <Grid HorizontalAlignment="Center">
+                            <controls:RingGauge x:Name="WorkoutsRing" Diameter="200" Sweep="0.5" />
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Bottom">
+                                <TextBlock x:Name="WorkoutsText" HorizontalAlignment="Center" Style="{StaticResource HubFigureStyle}" />
+                                <TextBlock x:Name="WorkoutsGoal" HorizontalAlignment="Center" Style="{StaticResource HubSecondaryTextStyle}" />
+                            </StackPanel>
+                        </Grid>
+                        <!-- A day with a workout has a filled circle, with the kind under it. -->
+                        <ItemsControl x:Name="WeekDays" IsTabStop="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><controls:WeekPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="views:WorkoutDay">
+                                    <StackPanel AutomationProperties.Name="{x:Bind ToString()}" Spacing="6">
+                                        <TextBlock HorizontalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind app:Display.ShortWeekday(Date)}" />
+                                        <Grid Width="36" Height="36" HorizontalAlignment="Center">
+                                            <Border Background="{ThemeResource HubBlockBrush}" CornerRadius="18" Visibility="{x:Bind app:Display.VisibleIf(IsDone)}">
+                                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource HubOnBlockBrush}" Style="{StaticResource HubRowTitleStyle}" Text="{x:Bind app:Display.DayNumber(Date)}" />
+                                            </Border>
+                                            <Border BorderBrush="{ThemeResource HubBorderBrush}" BorderThickness="1" CornerRadius="18" Visibility="{x:Bind app:Display.VisibleIfNot(IsDone)}">
+                                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource HubRowTitleStyle}" Text="{x:Bind app:Display.DayNumber(Date)}" />
+                                            </Border>
+                                        </Grid>
+                                        <TextBlock HorizontalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind Kind}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="16">
+                            <TextBlock VerticalAlignment="Center" Style="{StaticResource HubSecondaryTextStyle}" Text="Today:" />
+                            <CheckBox x:Name="WeightsBox" MinWidth="0" AutomationProperties.Name="Weights today" Click="OnWorkoutTicked" Content="Weights" />
+                            <CheckBox x:Name="CardioBox" MinWidth="0" AutomationProperties.Name="Cardio today" Click="OnWorkoutTicked" Content="Cardio" />
+                        </StackPanel>
+                    </StackPanel>
+                </controls:HubCard>
+
+                <controls:HubCard x:Name="WeightCard" Title="Weight" MinHeight="300" EmptyText="Log your weight to see it here.">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+                        <Grid HorizontalAlignment="Center">
+                            <controls:RingGauge x:Name="WeightRing" />
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock x:Name="WeightText" HorizontalAlignment="Center" Style="{StaticResource HubHeadingStyle}" />
+                                <TextBlock x:Name="WeightPercent" HorizontalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock x:Name="WeightDetail" HorizontalAlignment="Center" HorizontalTextAlignment="Center" Style="{StaticResource HubSecondaryTextStyle}" />
+                    </StackPanel>
+                </controls:HubCard>
+
+                <Border Style="{StaticResource HubCardStyle}">
+                    <StackPanel Spacing="12">
+                        <TextBlock AutomationProperties.HeadingLevel="Level2" Style="{StaticResource HubSectionStyle}" Text="History" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ComboBox x:Name="MeasureChoice" MinWidth="130" AutomationProperties.Name="What to show" SelectionChanged="OnHistoryChanged" />
+                            <ComboBox x:Name="SpanChoice" MinWidth="130" AutomationProperties.Name="Show by" SelectionChanged="OnHistoryChanged" />
+                        </StackPanel>
+                        <TextBlock x:Name="HistoryNote" Style="{StaticResource HubSecondaryTextStyle}" />
+                        <controls:HistoryChart x:Name="Chart" Height="280" Picked="OnHistoryPicked" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

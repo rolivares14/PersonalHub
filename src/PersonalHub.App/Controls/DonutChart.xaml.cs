@@ -4,8 +4,6 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using PersonalHub.Core.Finance;
-using Windows.Foundation;
-using Path = Microsoft.UI.Xaml.Shapes.Path;
 
 namespace PersonalHub.App.Controls;
 
@@ -13,8 +11,14 @@ namespace PersonalHub.App.Controls;
 public sealed partial class DonutChart : UserControl
 {
     private const double Center = 90;
-    private const double OuterRadius = 88;
-    private const double InnerRadius = 60;
+    private const double Radius = 80;
+    private const double Thickness = 16;
+
+    /// <summary>The space between slices, as a share of the ring.</summary>
+    private const double Gap = 0.008;
+
+    /// <summary>What one rounded end adds to a slice. A slice too small for two of them gets square ends, so it is not drawn too large.</summary>
+    private const double Cap = Thickness / 2 / (2 * Math.PI * Radius);
 
     private IReadOnlyList<CategorySpending> _items = [];
 
@@ -42,13 +46,10 @@ public sealed partial class DonutChart : UserControl
         foreach (var item in _items)
         {
             var brush = ThemeBrush.Get(this, $"HubChart{item.Slot}Brush");
-            var slice = new Path
-            {
-                Data = Ring(start, item.Share),
-                Fill = brush,
-                Stroke = ThemeBrush.Get(this, "HubCardBrush"),
-                StrokeThickness = 2,
-            };
+            var gap = _items.Count > 1 ? Gap / 2 : 0;
+            var isRounded = item.Share > (2 * (Cap + gap)) + 0.005;
+            var inset = gap + (isRounded ? Cap : 0);
+            var slice = Arc.Stroke(Center, Radius, start + inset, start + Math.Max(item.Share - inset, inset + 0.001), brush, Thickness, isRounded);
             slice.PointerEntered += (_, _) => ShowCenter(item);
             slice.PointerExited += (_, _) => ShowCenter(null);
             Slices.Children.Add(slice);
@@ -82,31 +83,5 @@ public sealed partial class DonutChart : UserControl
             Grid.SetColumn(text, column);
             row.Children.Add(text);
         }
-    }
-
-    private static PathGeometry Ring(double start, double share)
-    {
-        // An arc whose ends meet would vanish, so a full circle stops just short.
-        var end = start + Math.Min(share, 0.9999);
-        var isLarge = end - start > 0.5;
-        var figure = new PathFigure { StartPoint = At(start, OuterRadius), IsClosed = true };
-        figure.Segments.Add(Arc(end, OuterRadius, SweepDirection.Clockwise));
-        figure.Segments.Add(new LineSegment { Point = At(end, InnerRadius) });
-        figure.Segments.Add(Arc(start, InnerRadius, SweepDirection.Counterclockwise));
-        return new PathGeometry { Figures = { figure } };
-
-        ArcSegment Arc(double to, double radius, SweepDirection direction) => new()
-        {
-            Point = At(to, radius),
-            Size = new Size(radius, radius),
-            IsLargeArc = isLarge,
-            SweepDirection = direction,
-        };
-    }
-
-    private static Point At(double turn, double radius)
-    {
-        var angle = (turn * 2 * Math.PI) - (Math.PI / 2);
-        return new Point(Center + (radius * Math.Cos(angle)), Center + (radius * Math.Sin(angle)));
     }
 }

@@ -53,7 +53,7 @@ public sealed class CalendarMonth
 
         foreach (var m in projects.Milestones.Where(m => Shows(m.Due)))
         {
-            yield return new(m, m.Due, m.Name, Join("Milestone", projects.ProjectName(m.ProjectId)), "\uE7C1");
+            yield return new(m, m.Due!.Value, m.Name, Join("Milestone", projects.ProjectName(m.ProjectId)), "\uE7C1");
         }
 
         foreach (var t in projects.Tasks.Where(t => Shows(t.Due)))

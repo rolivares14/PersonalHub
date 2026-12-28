@@ -55,7 +55,7 @@ public sealed class MilestoneItem(Milestone milestone, IReadOnlyList<TaskItem> t
 
     public Milestone Record => milestone;
     public string Name => milestone.Name;
-    public DateOnly Due => milestone.Due;
+    public DateOnly? Due => milestone.Due;
     public double Percent => ProjectBoard.PercentDone(tasks);
 
     internal void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Percent)));
@@ -75,7 +75,7 @@ public sealed class ProjectBoard : INotifyPropertyChanged
         Tasks = source.Tasks.Where(t => t.ProjectId == project.Id).Select(t => new TaskItem(t)).ToList();
         Milestones = source.Milestones
             .Where(m => m.ProjectId == project.Id)
-            .OrderBy(m => m.Due)
+            .OrderBy(m => m.Due ?? DateOnly.MaxValue)
             .Select(m => new MilestoneItem(m, Tasks.Where(t => t.Record.MilestoneId == m.Id).ToList()))
             .ToList();
         foreach (var task in Tasks)
@@ -122,9 +122,9 @@ public sealed class ProjectBoard : INotifyPropertyChanged
             .ToList();
     }
 
-    /// <summary>Milestones and task due dates, earliest first.</summary>
+    /// <summary>Milestones and tasks that have a date, earliest first.</summary>
     public IReadOnlyList<ProjectEvent> Timeline() =>
-        Milestones.Select(m => new ProjectEvent(m.Due, "Milestone", m.Name))
+        Milestones.Where(m => m.Due is not null).Select(m => new ProjectEvent(m.Due!.Value, "Milestone", m.Name))
             .Concat(Tasks.Where(t => t.Due is not null).Select(t => new ProjectEvent(t.Due!.Value, "Task", t.Title)))
             .OrderBy(e => e.Date)
             .ToList();

@@ -19,11 +19,11 @@ public sealed partial class DocumentView : UserControl
     private readonly MainWindow _shell;
     private readonly HubStore _store;
     private readonly DispatcherQueueTimer _saveSoon;
-    private List<VaultFolder> _folders = [];
+    private List<FolderPlace> _folders = [];
     private string? _savedBody;
     private bool _isFilling;
 
-    public DocumentView(MainWindow shell, VaultDocument document, IReadOnlyList<VaultFolder> folders)
+    public DocumentView(MainWindow shell, VaultDocument document, IReadOnlyList<FolderPlace> folders)
     {
         _shell = shell;
         _store = shell.Data;
@@ -94,12 +94,12 @@ public sealed partial class DocumentView : UserControl
         TitleBox.SelectAll();
     }
 
-    public void ShowFolders(IReadOnlyList<VaultFolder> folders)
+    public void ShowFolders(IReadOnlyList<FolderPlace> folders)
     {
         _isFilling = true;
-        _folders = folders.OrderBy(f => f.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
-        FolderBox.ItemsSource = _folders.Select(f => f.Name).Prepend("Inbox").ToList();
-        var index = _folders.FindIndex(f => f.Id == Document.FolderId);
+        _folders = folders.ToList();
+        FolderBox.ItemsSource = _folders.Select(f => f.Path).Prepend("Inbox").ToList();
+        var index = _folders.FindIndex(f => f.Folder.Id == Document.FolderId);
         FolderBox.SelectedIndex = index + 1;
         if (index < 0) Document = Document with { FolderId = null };
         _isFilling = false;
@@ -116,7 +116,7 @@ public sealed partial class DocumentView : UserControl
         var next = Document with
         {
             Title = title.Length == 0 ? "Untitled" : title,
-            FolderId = FolderBox.SelectedIndex <= 0 ? null : _folders[FolderBox.SelectedIndex - 1].Id,
+            FolderId = FolderBox.SelectedIndex <= 0 ? null : _folders[FolderBox.SelectedIndex - 1].Folder.Id,
             IsFavorite = FavoriteButton.IsChecked == true,
             Tags = tags.SequenceEqual(Document.Tags) ? Document.Tags : tags,
             Text = bodyChanged ? TextOf(Editor) : Document.Text,

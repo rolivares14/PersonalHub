@@ -69,9 +69,8 @@ public sealed partial class AreaChart : UserControl
 
         var line = new PointCollection();
         var area = new PointCollection { new Point(X(0), Y(_min)) };
-        for (var i = 0; i < _points.Count; i++)
+        foreach (var point in Smooth([.. _points.Select((p, i) => new Point(X(i), Y((double)p.Amount)))]))
         {
-            var point = new Point(X(i), Y((double)_points[i].Amount));
             line.Add(point);
             area.Add(point);
         }
@@ -87,6 +86,49 @@ public sealed partial class AreaChart : UserControl
         PlaceText(StartLabel, Label(_points[0].Date), AxisWidth, PlotBottom + 4);
         PlaceText(EndLabel, Label(_points[^1].Date), 0, PlotBottom + 4);
         Canvas.SetLeft(EndLabel, PlotRight - WidthOf(EndLabel));
+    }
+
+    /// <summary>
+    /// Rounds the corners between points. The curve passes through every point and never rises above or falls below its neighbors,
+    /// so it shows no high or low that is not in the data.
+    /// </summary>
+    private static IEnumerable<Point> Smooth(Point[] points)
+    {
+        const int Steps = 8;
+        if (points.Length < 3) return points;
+
+        var slopes = new double[points.Length - 1];
+        for (var i = 0; i < slopes.Length; i++)
+        {
+            var width = points[i + 1].X - points[i].X;
+            slopes[i] = width == 0 ? 0 : (points[i + 1].Y - points[i].Y) / width;
+        }
+
+        var tangents = new double[points.Length];
+        (tangents[0], tangents[^1]) = (slopes[0], slopes[^1]);
+        for (var i = 1; i < slopes.Length; i++)
+        {
+            var (before, after) = (slopes[i - 1], slopes[i]);
+            tangents[i] = before * after <= 0 ? 0 : 2 * before * after / (before + after);
+        }
+
+        var curve = new List<Point> { points[0] };
+        for (var i = 0; i < slopes.Length; i++)
+        {
+            var (a, b) = (points[i], points[i + 1]);
+            var width = b.X - a.X;
+            for (var step = 1; step <= Steps; step++)
+            {
+                var t = (double)step / Steps;
+                var (t2, t3) = (t * t, t * t * t);
+                curve.Add(new Point(
+                    a.X + (width * t),
+                    (((2 * t3) - (3 * t2) + 1) * a.Y) + ((t3 - (2 * t2) + t) * width * tangents[i])
+                        + (((3 * t2) - (2 * t3)) * b.Y) + ((t3 - t2) * width * tangents[i + 1])));
+            }
+        }
+
+        return curve;
     }
 
     private void PlaceLine(Line line, double y) =>

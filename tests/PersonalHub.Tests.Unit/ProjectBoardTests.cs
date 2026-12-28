@@ -69,6 +69,15 @@ public class ProjectBoardTests
     }
 
     [Fact]
+    public void Milestones_without_a_date_come_last_and_stay_off_the_timeline()
+    {
+        var someday = new Milestone(Guid.CreateVersion7(), Shed.Id, "Someday");
+        var board = new ProjectBoard(Shed, Data with { Milestones = [someday, Walls] });
+        Assert.Equal(["Walls", "Someday"], board.Milestones.Select(m => m.Name));
+        Assert.DoesNotContain(board.Timeline(), e => e.Title == "Someday");
+    }
+
+    [Fact]
     public void Project_without_tasks_is_at_zero() =>
         Assert.Equal(0, new ProjectBoard(Shed, ProjectsSnapshot.Empty).Percent);
 

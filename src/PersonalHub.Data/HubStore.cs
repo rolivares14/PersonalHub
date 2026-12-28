@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using PersonalHub.Core;
 using PersonalHub.Core.Dashboard;
 using PersonalHub.Core.Finance;
+using PersonalHub.Core.Fitness;
 using PersonalHub.Core.Projects;
 using PersonalHub.Core.Reminders;
 using PersonalHub.Core.Vault;
@@ -73,6 +74,16 @@ public sealed class HubStore : IDisposable
     {
         using var db = Open();
         return All<Reminder>(db);
+    }
+
+    public FitnessSnapshot Fitness()
+    {
+        using var db = Open();
+        return new()
+        {
+            Days = db.Set<FitnessDay>().AsNoTracking().OrderBy(d => d.Date).ToList(),
+            Plan = db.Set<FitnessPlan>().AsNoTracking().FirstOrDefault() ?? FitnessPlan.Default,
+        };
     }
 
     public VaultSnapshot Vault()
@@ -197,6 +208,13 @@ public sealed class HubStore : IDisposable
                 db.Remove(saved);
                 UseLatestPrice(db, price.HoldingId);
                 break;
+        }
+
+        // What was inside a folder moves up to the folder around it.
+        if (saved is VaultFolder folder)
+        {
+            foreach (var d in db.Set<VaultDocument>().AsNoTracking().Where(d => d.FolderId == folder.Id).ToList()) Put(db, d with { FolderId = folder.ParentId });
+            foreach (var f in db.Set<VaultFolder>().AsNoTracking().Where(f => f.ParentId == folder.Id).ToList()) Put(db, f with { ParentId = folder.ParentId });
         }
 
         if (record is ProjectTask task)

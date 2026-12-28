@@ -13,9 +13,10 @@ public sealed partial class StatTile : UserControl
 
     public event EventHandler? Opened;
 
-    public string Glyph { get; set; } = "";
-
     public string Label { get; set; } = "";
+
+    /// <summary>A Segoe Fluent Icons character.</summary>
+    public string Glyph { get; set; } = "";
 
     /// <summary>The page this tile opens.</summary>
     public string Target { get; set; } = "";

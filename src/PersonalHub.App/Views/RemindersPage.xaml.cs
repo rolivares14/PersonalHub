@@ -15,6 +15,7 @@ public sealed partial class RemindersPage : Page, IRecordPage
     public RemindersPage()
     {
         InitializeComponent();
+        HeaderFlow.Attach(Header);
         NothingYet.Show(NavigationCatalog.Find(NavigationCatalog.RemindersKey)!);
     }
 

@@ -18,10 +18,10 @@
             <Border
                 x:Name="Tip"
                 Padding="8,4"
-                Background="{ThemeResource HubWindowBrush}"
+                Background="{ThemeResource HubCardBrush}"
                 BorderBrush="{ThemeResource HubBorderBrush}"
                 BorderThickness="1"
-                CornerRadius="4"
+                CornerRadius="10"
                 Visibility="Collapsed">
                 <TextBlock x:Name="TipText" Style="{StaticResource CaptionTextBlockStyle}" />
             </Border>
@@ -31,9 +31,9 @@
             HorizontalAlignment="Center"
             Orientation="Horizontal"
             Spacing="8">
-            <Rectangle Width="10" Height="10" Fill="{ThemeResource HubChart1Brush}" RadiusX="2" RadiusY="2" />
+            <Rectangle Width="10" Height="10" Fill="{ThemeResource HubChart1Brush}" RadiusX="5" RadiusY="5" />
             <TextBlock Margin="0,0,16,0" Style="{StaticResource CaptionTextBlockStyle}" Text="Income" />
-            <Rectangle Width="10" Height="10" Fill="{ThemeResource HubChart0Brush}" RadiusX="2" RadiusY="2" />
+            <Rectangle Width="10" Height="10" Fill="{ThemeResource HubChart0Brush}" RadiusX="5" RadiusY="5" />
             <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="Expenses" />
         </StackPanel>
     </Grid>
